@@ -1,0 +1,159 @@
+
+/* SIDEBAR ADMIN CHEESE SUIT */
+
+.cs-admin-sidebar {
+    width: 290px;
+    flex: 0 0 290px;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    background: #29241f;
+    padding: 28px 22px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    font-family: Arial, sans-serif;
+}
+
+.cs-admin-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+    color: white;
+    font-size: 19px;
+    font-weight: 800;
+    margin-bottom: 62px;
+    white-space: nowrap;
+}
+
+.cs-brand-icon {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    display: grid;
+    place-items: center;
+    background: #e9bf75;
+    border-radius: 13px;
+    color: #29241f;
+    font-weight: 900;
+}
+
+.cs-sidebar-label {
+    color: #b69c84;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin: 0 12px 20px;
+}
+
+.cs-sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.cs-sidebar-nav a,
+.cs-sidebar-bottom a {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: #e4d5c9;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 17px 16px;
+    border-radius: 13px;
+    transition: background .2s, color .2s;
+}
+
+.cs-sidebar-nav a span,
+.cs-sidebar-bottom a span {
+    width: 20px;
+    text-align: center;
+    font-size: 19px;
+}
+
+.cs-sidebar-nav a:hover,
+.cs-sidebar-bottom a:hover {
+    background: #40362c;
+    color: white;
+}
+
+.cs-sidebar-nav a.active {
+    background: #e9bf75;
+    color: #29241f;
+}
+
+.cs-sidebar-bottom {
+    margin-top: auto;
+    padding-top: 30px;
+}
+
+.cs-admin-layout {
+    display: flex;
+    min-height: 100vh;
+    background: #f8f6f2;
+    align-items: stretch;
+}
+
+.cs-admin-content {
+    flex: 1;
+    min-width: 0;
+    padding: 42px 48px;
+    box-sizing: border-box;
+}
+
+.cs-admin-content > .container,
+.cs-admin-content > .payment-page {
+    width: 100%;
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 0;
+}
+
+/* Tampilan mobile */
+
+@media (max-width: 900px) {
+    .cs-admin-layout {
+        flex-direction: column;
+    }
+
+    .cs-admin-sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        flex: none;
+        padding: 18px;
+    }
+
+    .cs-admin-brand {
+        margin-bottom: 20px;
+    }
+
+    .cs-sidebar-label {
+        display: none;
+    }
+
+    .cs-sidebar-nav {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 5px;
+    }
+
+    .cs-sidebar-nav a {
+        flex: 0 0 auto;
+        padding: 12px;
+        font-size: 13px;
+    }
+
+    .cs-sidebar-bottom {
+        margin-top: 10px;
+        padding: 0;
+    }
+
+    .cs-admin-content {
+        padding: 24px 16px;
+    }
+}
