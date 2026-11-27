@@ -15,14 +15,10 @@ function isAdmin() {
         && $_SESSION['user']['role'] === 'admin';
 }
 
-function isCustomer() {
-    return isLoggedIn()
-        && $_SESSION['user']['role'] === 'customer';
-}
 
 function requireLogin() {
     if (!isLoggedIn()) {
-        header("Location: /cheese-fruit/login.php");
+        header("Location: /login.php");
         exit;
     }
 }
@@ -31,7 +27,7 @@ function requireAdmin() {
     requireLogin();
 
     if (!isAdmin()) {
-        header("Location: /cheese-fruit/index.php");
+        header("Location: /index.php");
         exit;
     }
 }
@@ -40,10 +36,11 @@ function requireCustomer() {
     requireLogin();
 
     if (!isCustomer()) {
-        header("Location: /cheese-fruit/admin/index.php");
+        header("Location: /admin/index.php");
         exit;
     }
 }
+
 
 
 function csrfToken() {
@@ -70,4 +67,39 @@ function rupiah($amount) {
         ",",
         "."
     );
+}
+
+
+function baseUrl($path = "") {
+    $base = getenv("RAILWAY_ENVIRONMENT") !== false
+        ? ""
+        : "/cheese-fruit";
+
+    return $base . "/" . ltrim($path, "/");
+}
+
+
+function requireLogin() {
+    if (!isLoggedIn()) {
+        header("Location: " . baseUrl("login.php"));
+        exit;
+    }
+}
+
+function requireAdmin() {
+    requireLogin();
+
+    if (!isAdmin()) {
+        header("Location: " . baseUrl("index.php"));
+        exit;
+    }
+}
+
+function requireCustomer() {
+    requireLogin();
+
+    if (!isCustomer()) {
+        header("Location: " . baseUrl("admin/index.php"));
+        exit;
+    }
 }
