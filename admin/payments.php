@@ -183,7 +183,7 @@ try {
 } catch (Throwable $e) {
 
     error_log(
-        "Cheese Suit admin payments: " .
+        "Cheese Fruit admin payments: " .
         $e->getMessage()
     );
 

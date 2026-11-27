@@ -46,7 +46,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 </head>
 <body>
 
-<h2>Login Cheese Suit</h2>
+<h2>Login Cheese Fruit</h2>
 
 <p><?= htmlspecialchars($message) ?></p>
 

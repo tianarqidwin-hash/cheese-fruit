@@ -9,20 +9,20 @@ $cartCount = array_sum($_SESSION["cart"] ?? []);
 ?>
 
 <header class="navbar">
-    <a href="/cheese-suit/customer/catalog.php"
+    <a href="/cheese-fruit/customer/catalog.php"
        class="logo">
         CHEESE FRUIT.
     </a>
 
     <nav class="customer-menu">
 
-        <a href="/cheese-suit/customer/catalog.php"
+        <a href="/cheese-fruit/customer/catalog.php"
            class="<?= $currentPage === 'catalog.php'
                ? 'nav-active' : '' ?>">
             Katalog
         </a>
 
-        <a href="/cheese-suit/customer/cart.php"
+        <a href="/cheese-fruit/customer/cart.php"
            class="<?= $currentPage === 'cart.php'
                ? 'nav-active' : '' ?>">
             🛒 Keranjang
@@ -31,13 +31,13 @@ $cartCount = array_sum($_SESSION["cart"] ?? []);
             </span>
         </a>
 
-        <a href="/cheese-suit/customer/my_orders.php"
+        <a href="/cheese-fruit/customer/my_orders.php"
            class="<?= $currentPage === 'my_orders.php'
                ? 'nav-active' : '' ?>">
             Pesanan Saya
         </a>
 
-        <a href="/cheese-suit/logout.php">
+        <a href="/cheese-fruit/logout.php">
             Logout
         </a>
 

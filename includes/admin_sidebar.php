@@ -20,10 +20,10 @@ $activeMenu = match ($currentPage) {
 
 <aside class="cs-admin-sidebar">
 
-    <a href="/cheese-suit/admin/index.php"
+    <a href="/cheese-fruit/admin/index.php"
        class="cs-admin-brand">
         <span class="cs-brand-icon">CS</span>
-        <span>CHEESE SUIT.</span>
+        <span>CHEESE FRUIT.</span>
     </a>
 
     <div class="cs-sidebar-label">
@@ -32,35 +32,35 @@ $activeMenu = match ($currentPage) {
 
     <nav class="cs-sidebar-nav">
 
-        <a href="/cheese-suit/admin/index.php"
+        <a href="/cheese-fruit/admin/index.php"
            class="<?= $activeMenu === 'dashboard'
                ? 'active' : '' ?>">
             <span>▣</span>
             Dashboard
         </a>
 
-        <a href="/cheese-suit/admin/products.php"
+        <a href="/cheese-fruit/admin/products.php"
            class="<?= $activeMenu === 'products'
                ? 'active' : '' ?>">
             <span>◇</span>
             Kelola Produk
         </a>
 
-        <a href="/cheese-suit/admin/orders.php"
+        <a href="/cheese-fruit/admin/orders.php"
            class="<?= $activeMenu === 'orders'
                ? 'active' : '' ?>">
             <span>▤</span>
             Kelola Pesanan
         </a>
 
-        <a href="/cheese-suit/admin/payments.php"
+        <a href="/cheese-fruit/admin/payments.php"
            class="<?= $activeMenu === 'payments'
                ? 'active' : '' ?>">
             <span>◈</span>
             Pembayaran
         </a>
 
-        <a href="/cheese-suit/admin/reports.php"
+        <a href="/cheese-fruit/admin/reports.php"
            class="<?= $activeMenu === 'reports'
                ? 'active' : '' ?>">
             <span>▥</span>
@@ -70,7 +70,7 @@ $activeMenu = match ($currentPage) {
     </nav>
 
     <div class="cs-sidebar-bottom">
-        <a href="/cheese-suit/logout.php">
+        <a href="/cheese-fruit/logout.php">
             <span>↪</span>
             Logout
         </a>

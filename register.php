@@ -42,7 +42,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 </head>
 <body>
 
-<h2>Daftar Pelanggan Cheese Suit</h2>
+<h2>Daftar Pelanggan Cheese Fruit</h2>
 
 <p><?= htmlspecialchars($message) ?></p>
 

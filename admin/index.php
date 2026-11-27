@@ -83,7 +83,7 @@ $statusNames = [
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Dashboard Admin | Cheese Suit</title>
+    <title>Dashboard Admin | Cheese Fruit</title>
 
     <link rel="stylesheet"
           href="../assets/css/style.css">

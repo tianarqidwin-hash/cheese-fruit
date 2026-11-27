@@ -76,7 +76,7 @@ function e($value) {
                         <div class="catalog-image-box">
                             
                 <img
-                    src="/cheese-suit/<?= htmlspecialchars(
+                    src="/cheese-fruit/<?= htmlspecialchars(
                         $product["image"],
                         ENT_QUOTES,
                         "UTF-8"

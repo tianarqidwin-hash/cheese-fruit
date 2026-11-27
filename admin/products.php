@@ -487,7 +487,7 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <!-- Navigasi admin lama tetap digunakan -->
 <header class="navbar">
     <a href="index.php" class="logo">
-        CHEESE SUIT.
+        CHEESE FRUIT.
     </a>
 
     <nav>
@@ -505,7 +505,7 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="products-title">
         <h1>Kelola Produk</h1>
         <p>
-            Tambahkan dan perbarui produk Cheese Suit,
+            Tambahkan dan perbarui produk,
             termasuk foto produk.
         </p>
     </div>

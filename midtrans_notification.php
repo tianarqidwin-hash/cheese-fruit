@@ -27,7 +27,7 @@ try {
     // 1. Baca notifikasi dari Midtrans
     $rawBody = file_get_contents("php://input");
 
-$debugFile = "C:/xampp/cheese-suit-webhook-debug.log";
+$debugFile = "C:/xampp/cheese-fruit-webhook-debug.log";
 
 file_put_contents(
     $debugFile,
@@ -41,7 +41,7 @@ file_put_contents(
 
 
 error_log(
-    "[CHEESE-SUIT BODY CHECK] " .
+    "[CHEESE-FRUIT BODY CHECK] " .
     "Method: " . $_SERVER["REQUEST_METHOD"] .
     " | Content-Type: " .
     ($_SERVER["CONTENT_TYPE"] ?? "-") .
@@ -93,7 +93,7 @@ error_log(
     ($remote->transaction_status ?? "-") .
     PHP_EOL,
     3,
-    "C:/xampp/cheese-suit-webhook-debug.log"
+    "C:/xampp/cheese-fruit-webhook-debug.log"
 );
 
 
@@ -116,7 +116,7 @@ error_log(
     // Catat informasi diagnosis di log Apache
     // Jangan mencatat Server Key atau token
     error_log(
-        "[CHEESE-SUIT MIDTRANS] " .
+        "[CHEESE-FRUIT MIDTRANS] " .
         "Order: " . $orderCode .
         " | Status API: " . $transactionStatus .
         " | Fraud: " . $fraudStatus
@@ -147,7 +147,7 @@ error_log(
 
     if (!$order) {
         throw new RuntimeException(
-            "Pesanan Cheese Suit tidak ditemukan."
+            "Pesanan Cheese fruit tidak ditemukan."
         );
     }
 
@@ -263,7 +263,7 @@ error_log(
         }
 
         error_log(
-            "[CHEESE-SUIT MIDTRANS] " .
+            "[CHEESE-FRUIT MIDTRANS] " .
             "Pembayaran terverifikasi: " .
             $orderCode
         );
@@ -273,7 +273,7 @@ error_log(
         // Pending, deny, expire, cancel
         // tidak dianggap sebagai pembayaran lunas.
         error_log(
-            "[CHEESE-SUIT MIDTRANS] " .
+            "[CHEESE-FRUIT MIDTRANS] " .
             "Belum berhasil: " .
             $orderCode .
             " | " . $transactionStatus
@@ -297,7 +297,7 @@ error_log(
     }
 
     error_log(
-        "[CHEESE-SUIT MIDTRANS] " .
+        "[CHEESE-FRUIT MIDTRANS] " .
         $e->getMessage()
     );
 
@@ -316,7 +316,7 @@ error_log(
     $e->getMessage() .
     PHP_EOL,
     3,
-    "C:/xampp/cheese-suit-webhook-debug.log"
+    "C:/xampp/cheese-fruit-webhook-debug.log"
 );
 
     if ($pdo->inTransaction()) {
@@ -324,7 +324,7 @@ error_log(
     }
 
     error_log(
-        "[CHEESE-SUIT MIDTRANS ERROR] " .
+        "[CHEESE-FRUIT MIDTRANS ERROR] " .
         $e->getMessage()
     );
 

@@ -23,7 +23,7 @@ function isCustomer() {
 
 function requireLogin() {
     if (!isLoggedIn()) {
-        header("Location: /cheese-suit/login.php");
+        header("Location: /cheese-fruit/login.php");
         exit;
     }
 }
@@ -32,7 +32,7 @@ function requireAdmin() {
     requireLogin();
 
     if (!isAdmin()) {
-        header("Location: /cheese-suit/index.php");
+        header("Location: /cheese-fruit/index.php");
         exit;
     }
 }
@@ -41,7 +41,7 @@ function requireCustomer() {
     requireLogin();
 
     if (!isCustomer()) {
-        header("Location: /cheese-suit/admin/index.php");
+        header("Location: /cheese-fruit/admin/index.php");
         exit;
     }
 }

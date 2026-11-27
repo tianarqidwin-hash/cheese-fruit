@@ -21,9 +21,9 @@ if (isLoggedIn()) {
 </head>
 <body>
 
-    <h1>Selamat Datang di Cheese Suit</h1>
+    <h1>Selamat Datang di Cheese Fruit</h1>
 
-    <p>Pesan produk Cheese Suit dengan mudah.</p>
+    <p>Pesan produk Cheese Fruit dengan mudah.</p>
 
     <a href="login.php">Login</a>
     |

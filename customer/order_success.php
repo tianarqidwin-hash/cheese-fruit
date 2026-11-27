@@ -98,7 +98,7 @@ function e($value) {
 <?php if ($order["status"] === "menunggu_pembayaran"): ?>
    
 <a
-    href="/cheese-suit/customer/payment.php?order_id=<?= (int)$order["id"] ?>"
+    href="/cheese-fruit/customer/payment.php?order_id=<?= (int)$order["id"] ?>"
     class="btn"
 >
     Bayar Sekarang

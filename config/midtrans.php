@@ -3,7 +3,7 @@
 
 require_once __DIR__ . "/../vendor/autoload.php";
 
-$secretsFile = "C:/xampp/cheese-suit-secrets.php";
+$secretsFile = "C:/xampp/cheese-fruit-secrets.php";
 
 if (!file_exists($secretsFile)) {
     exit("File konfigurasi Midtrans belum ditemukan.");
