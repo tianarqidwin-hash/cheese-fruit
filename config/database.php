@@ -1,4 +1,3 @@
-
 <?php
 
 $isRailway = getenv("RAILWAY_ENVIRONMENT") !== false;

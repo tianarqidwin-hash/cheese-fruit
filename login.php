@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . "/includes/functions.php";
 
@@ -37,6 +36,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $message = "Email atau password salah.";
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
