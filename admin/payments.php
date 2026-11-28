@@ -1,164 +1,15 @@
-
 <?php
+
 require_once __DIR__ . "/../includes/functions.php";
 requireAdmin();
 
 $error = "";
 $success = isset($_GET["success"]);
 
-// Menangani verifikasi pembayaran manual
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
+// Halaman ini hanya memantau transaksi Midtrans.
+// Status pembayaran diperbarui melalui webhook,
+// bukan melalui tombol verifikasi admin.
 
-    verifyCsrf();
-
-    $paymentId = filter_input(
-        INPUT_POST,
-        "payment_id",
-        FILTER_VALIDATE_INT
-    );
-
-    $action = $_POST["action"] ?? "";
-
-    if (
-        !$paymentId ||
-        !in_array($action, ["accept", "reject"], true)
-    ) {
-        http_response_code(400);
-        exit("Permintaan tidak valid.");
-    }
-
-    try {
-        $pdo->beginTransaction();
-
-        // Ambil pembayaran dan kunci baris
-        $stmt = $pdo->prepare(
-            "SELECT
-                p.id,
-                p.order_id,
-                p.status,
-                p.payment_method,
-                o.status AS order_status
-             FROM payments p
-             JOIN orders o ON o.id = p.order_id
-             WHERE p.id = ?
-             FOR UPDATE"
-        );
-
-        $stmt->execute([$paymentId]);
-        $payment = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        if (!$payment) {
-            throw new Exception(
-                "Pembayaran tidak ditemukan."
-            );
-        }
-
-        // Midtrans tidak boleh diverifikasi manual
-        $method = $payment["payment_method"] ?? "";
-
-        if (str_starts_with($method, "midtrans_")) {
-            throw new Exception(
-                "Pembayaran Midtrans diverifikasi " .
-                "otomatis oleh sistem."
-            );
-        }
-
-        // Hanya pembayaran yang masih menunggu
-        // yang bisa diterima atau ditolak
-        if (
-            $payment["status"] !==
-                "menunggu_verifikasi" ||
-            $payment["order_status"] !==
-                "menunggu_verifikasi"
-        ) {
-            throw new Exception(
-                "Pembayaran ini sudah diproses " .
-                "atau status pesanan tidak sesuai."
-            );
-        }
-
-        // Pastikan belum ada pembayaran diterima
-        // untuk pesanan yang sama
-        $stmt = $pdo->prepare(
-            "SELECT COUNT(*)
-             FROM payments
-             WHERE order_id = ?
-               AND status = 'diterima'"
-        );
-
-        $stmt->execute([$payment["order_id"]]);
-
-        if ((int)$stmt->fetchColumn() > 0) {
-            throw new Exception(
-                "Pesanan ini sudah memiliki " .
-                "pembayaran yang diterima."
-            );
-        }
-
-        $newPaymentStatus =
-            $action === "accept"
-                ? "diterima"
-                : "ditolak";
-
-        $newOrderStatus =
-            $action === "accept"
-                ? "diproses"
-                : "menunggu_pembayaran";
-
-        // Perbarui pembayaran manual
-        $stmt = $pdo->prepare(
-            "UPDATE payments
-             SET status = ?
-             WHERE id = ?
-               AND status = 'menunggu_verifikasi'"
-        );
-
-        $stmt->execute([
-            $newPaymentStatus,
-            $paymentId
-        ]);
-
-        if ($stmt->rowCount() !== 1) {
-            throw new Exception(
-                "Status pembayaran gagal diperbarui."
-            );
-        }
-
-        // Perbarui status pesanan
-        $stmt = $pdo->prepare(
-            "UPDATE orders
-             SET status = ?
-             WHERE id = ?
-               AND status = 'menunggu_verifikasi'"
-        );
-
-        $stmt->execute([
-            $newOrderStatus,
-            $payment["order_id"]
-        ]);
-
-        if ($stmt->rowCount() !== 1) {
-            throw new Exception(
-                "Status pesanan gagal diperbarui."
-            );
-        }
-
-        $pdo->commit();
-
-        header("Location: payments.php?success=1");
-        exit;
-
-    } catch (Throwable $e) {
-
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
-
-        $error = $e->getMessage();
-    }
-}
-
-// Ambil daftar pembayaran
 try {
     $stmt = $pdo->query(
         "SELECT
@@ -175,6 +26,7 @@ try {
          FROM payments p
          JOIN orders o ON o.id = p.order_id
          JOIN users u ON u.id = o.user_id
+         WHERE LEFT(p.payment_method, 9) = 'midtrans_'
          ORDER BY p.created_at DESC, p.id DESC"
     );
 
@@ -188,6 +40,7 @@ try {
     );
 
     $payments = [];
+
     $error = "Gagal memuat data pembayaran. " .
              "Periksa tabel payments di database.";
 }
@@ -202,7 +55,7 @@ foreach ($payments as $p) {
 
     if ($p["status"] === "diterima") {
         $totalAccepted++;
-        $totalRevenue += (float)$p["amount"];
+        $totalRevenue += (float) $p["amount"];
     }
 
     if ($p["status"] === "menunggu_verifikasi") {
@@ -213,7 +66,7 @@ foreach ($payments as $p) {
 // Escape output HTML
 function paymentE($value) {
     return htmlspecialchars(
-        (string)$value,
+        (string) $value,
         ENT_QUOTES,
         "UTF-8"
     );
@@ -222,7 +75,7 @@ function paymentE($value) {
 // Format nominal Rupiah
 function paymentRupiah($amount) {
     return "Rp " . number_format(
-        (float)$amount,
+        (float) $amount,
         0,
         ",",
         "."
@@ -241,7 +94,9 @@ function paymentStatusLabel($status) {
         )
     };
 }
+
 ?>
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -525,175 +380,88 @@ function paymentStatusLabel($status) {
                         <th>Aksi</th>
                     </tr>
                 </thead>
+<tbody>
 
-                <tbody>
+    <?php if (empty($payments)): ?>
 
-                <?php if (empty($payments)): ?>
+        <tr>
+            <td colspan="7">
+                <div class="payment-empty">
+                    Belum ada data pembayaran.
+                </div>
+            </td>
+        </tr>
 
-                    <tr>
-                        <td colspan="7">
-                            <div class="payment-empty">
-                                Belum ada data pembayaran.
-                            </div>
-                        </td>
-                    </tr>
+    <?php else: ?>
 
-                <?php else: ?>
+        <?php foreach ($payments as $payment): ?>
 
-                    <?php foreach ($payments as $payment): ?>
+            <?php
+            $status = $payment["status"];
 
-                        <?php
-                        $method = $payment["payment_method"] ?? "";
+            $statusClass = match ($status) {
+                "diterima" => "success",
+                "ditolak" => "rejected",
+                default => "pending"
+            };
+            ?>
 
-                        $isMidtrans = str_starts_with(
-                            $method,
-                            "midtrans_"
-                        );
+            <tr>
 
-                        $status = $payment["status"];
+                <td class="payment-code">
+                    <?= paymentE(
+                        $payment["order_code"]
+                    ) ?>
+                </td>
 
-                        $statusClass = match ($status) {
-                            "diterima" => "success",
-                            "ditolak" => "rejected",
-                            default => "pending"
-                        };
-                        ?>
+                <td>
+                    <?= paymentE(
+                        $payment["customer_name"]
+                    ) ?>
+                </td>
 
-                        <tr>
+                <td>
+                    <span class="payment-badge auto">
+                        Midtrans
+                    </span>
+                </td>
 
-                            <td class="payment-code">
-                                <?= paymentE(
-                                    $payment["order_code"]
-                                ) ?>
-                            </td>
+                <td>
+                    <?= paymentRupiah(
+                        $payment["amount"]
+                    ) ?>
+                </td>
 
-                            <td>
-                                <?= paymentE(
-                                    $payment["customer_name"]
-                                ) ?>
-                            </td>
+                <td>
+                    <span class="payment-badge <?= $statusClass ?>">
+                        <?= paymentE(
+                            paymentStatusLabel($status)
+                        ) ?>
+                    </span>
+                </td>
 
-                            <td>
-                                <?php if ($isMidtrans): ?>
-                                    <span class="payment-badge auto">
-                                        Midtrans
-                                    </span>
-                                <?php else: ?>
-                                    Transfer Manual
-                                <?php endif; ?>
-                            </td>
+                <td>
+                    <span style="color:#81909b;">
+                        Otomatis
+                    </span>
+                </td>
 
-                            <td>
-                                <?= paymentRupiah(
-                                    $payment["amount"]
-                                ) ?>
-                            </td>
+                <td>
+                    <span class="payment-badge <?= $statusClass ?>">
+                        <?= paymentE(
+                            paymentStatusLabel($status)
+                        ) ?>
+                    </span>
+                </td>
 
-                            <td>
-                                <span class="payment-badge <?= $statusClass ?>">
-                                    <?= paymentE(
-                                        paymentStatusLabel($status)
-                                    ) ?>
-                                </span>
-                            </td>
+            </tr>
 
-                            <td>
-                                <?php if ($isMidtrans): ?>
+        <?php endforeach; ?>
 
-                                    <span style="color:#81909b;">
-                                        Otomatis
-                                    </span>
+    <?php endif; ?>
 
-                                <?php elseif (!empty(
-                                    $payment["proof_image"]
-                                )): ?>
+</tbody>
 
-                                    <a
-                                        href="payment_proof.php?id=<?= (int)$payment["id"] ?>"
-                                        target="_blank"
-                                        rel="noopener"
-                                        class="payment-proof"
-                                    >
-                                        Lihat Bukti
-                                    </a>
-
-                                <?php else: ?>
-
-                                    -
-
-                                <?php endif; ?>
-                            </td>
-
-                            <td>
-
-                                <?php if ($isMidtrans): ?>
-
-                                    <span class="payment-badge success">
-                                        Sudah Dibayar
-                                    </span>
-
-                                <?php elseif (
-                                    $status === "menunggu_verifikasi" &&
-                                    $payment["order_status"] ===
-                                        "menunggu_verifikasi"
-                                ): ?>
-
-                                    <form method="POST"
-                                          class="payment-actions">
-
-                                        <input
-                                            type="hidden"
-                                            name="csrf_token"
-                                            value="<?= paymentE(
-                                                csrfToken()
-                                            ) ?>"
-                                        >
-
-                                        <input
-                                            type="hidden"
-                                            name="payment_id"
-                                            value="<?= (int)$payment["id"] ?>"
-                                        >
-
-                                        <button
-                                            type="submit"
-                                            name="action"
-                                            value="accept"
-                                            class="payment-action-btn payment-accept"
-                                            onclick="return confirm('Terima pembayaran ini? Pastikan dana benar-benar sudah masuk.')"
-                                        >
-                                            Terima
-                                        </button>
-
-                                        <button
-                                            type="submit"
-                                            name="action"
-                                            value="reject"
-                                            class="payment-action-btn payment-reject"
-                                            onclick="return confirm('Tolak pembayaran ini?')"
-                                        >
-                                            Tolak
-                                        </button>
-
-                                    </form>
-
-                                <?php else: ?>
-
-                                    <span style="color:#999;">
-                                        Sudah diperiksa
-                                    </span>
-
-                                <?php endif; ?>
-
-                            </td>
-
-                        </tr>
-
-                    <?php endforeach; ?>
-
-                <?php endif; ?>
-
-                </tbody>
 
             </table>
         </div>

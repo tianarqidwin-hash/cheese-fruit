@@ -1,6 +1,6 @@
-
 <?php
-require_once "../includes/functions.php";
+
+require_once __DIR__ . "/../includes/functions.php";
 requireAdmin();
 
 // Mengambil semua pesanan beserta nama pelanggan
@@ -32,7 +32,7 @@ if (isset($_GET["id"])) {
         FILTER_VALIDATE_INT
     );
 
-    if ($orderId) {
+    if ($orderId !== false && $orderId !== null && $orderId > 0) {
 
         $stmt = $pdo->prepare(
             "SELECT
@@ -69,30 +69,37 @@ if (isset($_GET["id"])) {
     }
 }
 
-function e($value) {
-    return htmlspecialchars(
-        (string) $value,
-        ENT_QUOTES,
-        "UTF-8"
-    );
+if (!function_exists("e")) {
+    function e($value) {
+        return htmlspecialchars(
+            (string) $value,
+            ENT_QUOTES,
+            "UTF-8"
+        );
+    }
 }
 
-function orderStatus($status) {
-    $labels = [
-        "menunggu_pembayaran" => "Menunggu Pembayaran",
-        "menunggu_verifikasi" => "Menunggu Verifikasi",
-        "diproses" => "Diproses",
-        "selesai" => "Selesai",
-        "dibatalkan" => "Dibatalkan"
-    ];
+if (!function_exists("orderStatus")) {
+    function orderStatus($status) {
+        $labels = [
+            "menunggu_pembayaran" => "Menunggu Pembayaran",
+            "menunggu_verifikasi" => "Menunggu Verifikasi",
+            "diproses" => "Diproses",
+            "selesai" => "Selesai",
+            "dibatalkan" => "Dibatalkan"
+        ];
 
-    return $labels[$status] ?? $status;
+        return $labels[$status] ?? $status;
+    }
 }
+
 ?>
 
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
+
     <meta charset="UTF-8">
 
     <meta name="viewport"
@@ -102,26 +109,33 @@ function orderStatus($status) {
 
     <link rel="stylesheet"
           href="../assets/css/style.css">
-          
+
 </head>
+
 <body>
 
-
 <main class="container">
-    
-<?php if (isset($_GET["updated"])): ?>
-    <div class="alert success">
-        Status pesanan berhasil diubah menjadi Selesai.
-    </div>
-<?php endif; ?>
+
+    <?php if (isset($_GET["updated"])): ?>
+
+        <div class="alert success">
+            Status pesanan berhasil diubah menjadi Selesai.
+        </div>
+
+    <?php endif; ?>
 
     <div class="page-heading">
+
         <div>
+
             <span class="eyebrow">ADMIN PANEL</span>
 
             <h1>Manajemen Pesanan</h1>
+
         </div>
+
     </div>
+
 
     <section class="card">
 
@@ -134,25 +148,39 @@ function orderStatus($status) {
         <?php else: ?>
 
             <div class="table-responsive">
+
                 <table>
+
                     <thead>
+
                         <tr>
                             <th>Kode</th>
                             <th>Pelanggan</th>
                             <th>Tanggal</th>
                             <th>Total</th>
                             <th>Status</th>
-                            
                         </tr>
+
                     </thead>
 
                     <tbody>
+
                     <?php foreach ($orders as $order): ?>
+
                         <tr>
+
                             <td>
+
                                 <strong>
-                                    <?= e($order["order_code"]) ?>
+
+                                    <a href="orders.php?id=<?= (int) $order["id"] ?>">
+
+                                        <?= e($order["order_code"]) ?>
+
+                                    </a>
+
                                 </strong>
+
                             </td>
 
                             <td>
@@ -168,19 +196,31 @@ function orderStatus($status) {
                             </td>
 
                             <td>
+
                                 <span class="status">
-                                    <?= e(orderStatus($order["status"])) ?>
+
+                                    <?= e(
+                                        orderStatus($order["status"])
+                                    ) ?>
+
                                 </span>
+
                             </td>
+
                         </tr>
+
                     <?php endforeach; ?>
+
                     </tbody>
+
                 </table>
+
             </div>
 
         <?php endif; ?>
 
     </section>
+
 
     <?php if ($selectedOrder): ?>
 
@@ -192,7 +232,9 @@ function orderStatus($status) {
                 <?= e($selectedOrder["order_code"]) ?>
             </h2>
 
+
             <div class="order-meta">
+
                 <p>
                     <strong>Pelanggan:</strong>
                     <?= e($selectedOrder["customer_name"]) ?>
@@ -213,107 +255,145 @@ function orderStatus($status) {
 
                 <p>
                     <strong>Status:</strong>
-                    <?= e(orderStatus($selectedOrder["status"])) ?>
+                    <?= e(
+                        orderStatus($selectedOrder["status"])
+                    ) ?>
                 </p>
+
             </div>
+
 
             <h3>Produk yang Dipesan</h3>
 
+
             <div class="table-responsive">
+
                 <table>
+
                     <thead>
+
                         <tr>
                             <th>Produk</th>
                             <th>Harga Satuan</th>
                             <th>Jumlah</th>
                             <th>Subtotal</th>
                         </tr>
+
                     </thead>
 
                     <tbody>
+
                     <?php foreach ($orderItems as $item): ?>
+
                         <tr>
-                            <td><?= e($item["product_name"]) ?></td>
 
-                            <td><?= rupiah($item["price"]) ?></td>
+                            <td>
+                                <?= e($item["product_name"]) ?>
+                            </td>
 
-                            <td><?= (int) $item["quantity"] ?></td>
+                            <td>
+                                <?= rupiah($item["price"]) ?>
+                            </td>
 
-                            <td><?= rupiah($item["subtotal"]) ?></td>
+                            <td>
+                                <?= (int) $item["quantity"] ?>
+                            </td>
+
+                            <td>
+                                <?= rupiah($item["subtotal"]) ?>
+                            </td>
+
                         </tr>
+
                     <?php endforeach; ?>
+
                     </tbody>
+
                 </table>
+
             </div>
 
+
             <div class="cart-summary">
+
                 <p>Total Produk</p>
 
                 <h2>
                     <?= rupiah($selectedOrder["total"]) ?>
                 </h2>
+
             </div>
 
+
             <div class="alert success">
+
                 Pesanan sudah tercatat.
                 Verifikasi pembayaran akan tersedia
                 pada langkah berikutnya.
+
             </div>
 
-<?php if ($selectedOrder["status"] === "diproses"): ?>
 
-    <div class="order-completion">
+            <?php if ($selectedOrder["status"] === "diproses"): ?>
 
-        <h3>Konfirmasi Penyelesaian</h3>
+                <div class="order-completion">
 
-        <p>
-            Pastikan produk sudah selesai disiapkan
-            dan diterima atau diserahkan kepada
-            pelanggan sebelum menandai selesai.
-        </p>
+                    <h3>Konfirmasi Penyelesaian</h3>
 
-        <form method="POST"
-              action="update_order_status.php">
+                    <p>
+                        Pastikan produk sudah selesai disiapkan
+                        dan diterima atau diserahkan kepada
+                        pelanggan sebelum menandai selesai.
+                    </p>
 
-            <input type="hidden"
-                   name="csrf_token"
-                   value="<?= e(csrfToken()) ?>">
+                    <form method="POST"
+                          action="update_order_status.php">
 
-            <input type="hidden"
-                   name="order_id"
-                   value="<?= (int)$selectedOrder["id"] ?>">
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="<?= e(csrfToken()) ?>">
 
-            <input type="hidden"
-                   name="status"
-                   value="selesai">
+                        <input type="hidden"
+                               name="order_id"
+                               value="<?= (int) $selectedOrder["id"] ?>">
 
-            <button type="submit"
-                    class="btn"
-                    onclick="return confirm(
-                        'Yakin pesanan ini sudah selesai?'
-                    )">
-                ✓ Tandai Pesanan Selesai
-            </button>
+                        <input type="hidden"
+                               name="status"
+                               value="selesai">
 
-        </form>
+                        <button type="submit"
+                                class="btn"
+                                onclick="return confirm(
+                                    'Yakin pesanan ini sudah selesai?'
+                                )">
 
-    </div>
+                            ✓ Tandai Pesanan Selesai
 
-<?php elseif ($selectedOrder["status"] === "selesai"): ?>
+                        </button>
 
-    <div class="alert success">
-        ✓ Pesanan ini telah selesai.
-    </div>
+                    </form>
 
-<?php else: ?>
+                </div>
 
-    <div class="alert">
-        Pesanan belum dapat diselesaikan.
-        Pastikan pembayaran telah diverifikasi
-        terlebih dahulu.
-    </div>
 
-<?php endif; ?>
+            <?php elseif ($selectedOrder["status"] === "selesai"): ?>
+
+                <div class="alert success">
+                    ✓ Pesanan ini telah selesai.
+                </div>
+
+
+            <?php else: ?>
+
+                <div class="alert">
+
+                    Pesanan belum dapat diselesaikan.
+                    Pastikan pembayaran telah diverifikasi
+                    terlebih dahulu.
+
+                </div>
+
+            <?php endif; ?>
 
 
             <a href="orders.php" class="btn btn-outline">
@@ -321,6 +401,7 @@ function orderStatus($status) {
             </a>
 
         </section>
+
 
     <?php elseif (isset($_GET["id"])): ?>
 

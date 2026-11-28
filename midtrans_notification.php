@@ -1,7 +1,6 @@
-
 <?php
 
-// MIDTRANS WEBHOOK - CHEESE SUIT
+// MIDTRANS WEBHOOK - CHEESE FRUIT
 // Digunakan untuk menerima notifikasi pembayaran.
 
 require_once __DIR__ . "/config/database.php";
@@ -12,6 +11,7 @@ header("Cache-Control: no-store");
 
 // Webhook hanya menerima POST
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+
     http_response_code(405);
 
     echo json_encode([
@@ -27,26 +27,11 @@ try {
     // 1. Baca notifikasi dari Midtrans
     $rawBody = file_get_contents("php://input");
 
-$debugFile = "C:/xampp/cheese-fruit-webhook-debug.log";
-
-file_put_contents(
-    $debugFile,
-    date("Y-m-d H:i:s") .
-    " | Webhook menerima " .
-    strlen($rawBody) .
-    " byte data" .
-    PHP_EOL,
-    FILE_APPEND | LOCK_EX
-);
-
-
-error_log(
-    "[CHEESE-FRUIT BODY CHECK] " .
-    "Method: " . $_SERVER["REQUEST_METHOD"] .
-    " | Content-Type: " .
-    ($_SERVER["CONTENT_TYPE"] ?? "-") .
-    " | Body length: " . strlen($rawBody)
-);
+    if ($rawBody === false || $rawBody === "") {
+        throw new InvalidArgumentException(
+            "Notifikasi kosong."
+        );
+    }
 
     $notification = json_decode($rawBody, true);
 
@@ -56,48 +41,92 @@ error_log(
         );
     }
 
+    // 2. Ambil data notifikasi
     $orderCode = $notification["order_id"] ?? "";
-    $transactionId = $notification["transaction_id"] ?? "";
+    $statusCode = $notification["status_code"] ?? "";
+    $grossAmount = $notification["gross_amount"] ?? "";
+    $signatureKey = $notification["signature_key"] ?? "";
 
     if (
         !is_string($orderCode) ||
         $orderCode === "" ||
-        strlen($orderCode) > 30
+        strlen($orderCode) > 50
     ) {
         throw new InvalidArgumentException(
             "Kode pesanan tidak valid."
         );
     }
 
-    // 2. Minta status transaksi langsung dari API Midtrans
-    // Gunakan transaction_id jika tersedia.
-    // Ini membantu jika pencarian lewat order_id gagal.
-    $lookupId = (
-        is_string($transactionId) &&
-        $transactionId !== "" &&
-        strlen($transactionId) <= 100
-    )
-        ? $transactionId
-        : $orderCode;
+    if (
+        !is_string($statusCode) ||
+        !preg_match('/^\d+$/D', $statusCode)
+    ) {
+        throw new InvalidArgumentException(
+            "Status code tidak valid."
+        );
+    }
 
-    $remote = \Midtrans\Transaction::status(
-        $lookupId
+    if (
+        !is_string($grossAmount) ||
+        !preg_match('/^\d+(\.\d{1,2})?$/D', $grossAmount)
+    ) {
+        throw new InvalidArgumentException(
+            "Nominal pembayaran tidak valid."
+        );
+    }
+
+    if (
+        !is_string($signatureKey) ||
+        !preg_match('/^[a-f0-9]{128}$/iD', $signatureKey)
+    ) {
+        throw new InvalidArgumentException(
+            "Signature tidak valid."
+        );
+    }
+
+    // 3. Validasi signature Midtrans
+    $serverKey = \Midtrans\Config::$serverKey ?? "";
+
+    if ($serverKey === "") {
+        throw new RuntimeException(
+            "Midtrans Server Key belum dikonfigurasi."
+        );
+    }
+
+   $expectedSignature = hash(
+    "sha512",
+    $orderCode .
+    $statusCode .
+    $grossAmount .
+    $midtransSignatureSecretKey
     );
-    
-error_log(
-    date("Y-m-d H:i:s") .
-    " | API berhasil dipanggil" .
-    " | Order ID: " .
-    ($remote->order_id ?? "-") .
-    " | Transaction Status: " .
-    ($remote->transaction_status ?? "-") .
-    PHP_EOL,
-    3,
-    "C:/xampp/cheese-fruit-webhook-debug.log"
-);
 
+    if (!hash_equals(
+        $expectedSignature,
+        strtolower($signatureKey)
+    )) {
 
-    // 3. Ambil hasil verifikasi dari Midtrans
+        error_log(
+            "[CHEESE-FRUIT MIDTRANS] Signature tidak valid: " .
+            $orderCode
+        );
+
+        http_response_code(401);
+
+        echo json_encode([
+            "success" => false,
+            "message" => "Invalid signature"
+        ]);
+
+        exit;
+    }
+
+    // 4. Verifikasi status langsung ke API Midtrans
+    // Gunakan order_id, bukan transaction_id dari notifikasi.
+    $remote = \Midtrans\Transaction::status(
+        $orderCode
+    );
+
     $remoteOrderCode =
         (string) ($remote->order_id ?? "");
 
@@ -107,29 +136,49 @@ error_log(
     $fraudStatus =
         (string) ($remote->fraud_status ?? "");
 
-    $grossAmount =
+    $remoteGrossAmount =
         (string) ($remote->gross_amount ?? "");
 
     $paymentType =
-        (string) ($remote->payment_type ?? "midtrans");
+        (string) ($remote->payment_type ?? "other");
 
-    // Catat informasi diagnosis di log Apache
-    // Jangan mencatat Server Key atau token
-    error_log(
-        "[CHEESE-FRUIT MIDTRANS] " .
-        "Order: " . $orderCode .
-        " | Status API: " . $transactionStatus .
-        " | Fraud: " . $fraudStatus
-    );
-
-    // 4. Pastikan transaksi milik pesanan yang benar
+    // 5. Pastikan order ID sesuai
     if ($remoteOrderCode !== $orderCode) {
         throw new RuntimeException(
             "Order ID Midtrans tidak cocok."
         );
     }
 
-    // 5. Mulai transaksi database
+    // Normalisasi nominal tanpa perbandingan float
+    $normalizeAmount = static function ($amount) {
+
+        $amount = trim((string) $amount);
+
+        if (!preg_match(
+            '/^\d+(\.\d{1,2})?$/D',
+            $amount
+        )) {
+            return null;
+        }
+
+        $parts = explode(".", $amount, 2);
+
+        $whole = ltrim($parts[0], "0");
+
+        if ($whole === "") {
+            $whole = "0";
+        }
+
+        $decimal = str_pad(
+            $parts[1] ?? "",
+            2,
+            "0"
+        );
+
+        return $whole . "." . $decimal;
+    };
+
+    // 6. Mulai transaksi database
     $pdo->beginTransaction();
 
     // Kunci pesanan agar notifikasi berulang
@@ -151,39 +200,32 @@ error_log(
         );
     }
 
-    // 6. Periksa nominal pembayaran
+    // 7. Periksa nominal pembayaran
+    $midtransTotal = $normalizeAmount(
+        $remoteGrossAmount
+    );
+
+    $databaseTotal = $normalizeAmount(
+        $order["total"]
+    );
+
+    $notificationTotal = $normalizeAmount(
+        $grossAmount
+    );
+
     if (
-        !preg_match(
-            '/^\d+(\.\d{1,2})?$/',
-            $grossAmount
-        )
+        $midtransTotal === null ||
+        $databaseTotal === null ||
+        $notificationTotal === null ||
+        $midtransTotal !== $databaseTotal ||
+        $notificationTotal !== $databaseTotal
     ) {
-        throw new RuntimeException(
-            "Nominal Midtrans tidak valid."
-        );
-    }
-
-    $midtransTotal = number_format(
-        (float) $grossAmount,
-        2,
-        ".",
-        ""
-    );
-
-    $databaseTotal = number_format(
-        (float) $order["total"],
-        2,
-        ".",
-        ""
-    );
-
-    if ($midtransTotal !== $databaseTotal) {
         throw new RuntimeException(
             "Nominal pembayaran tidak sesuai."
         );
     }
 
-    // 7. Tentukan apakah transaksi sudah dibayar
+    // 8. Tentukan apakah transaksi sudah dibayar
     $paymentSuccess = (
         $transactionStatus === "settlement" ||
         (
@@ -202,7 +244,7 @@ error_log(
             );
         }
 
-        // 8. Periksa pembayaran yang sudah diterima
+        // 9. Periksa pembayaran yang sudah diterima
         $stmt = $pdo->prepare(
             "SELECT id
              FROM payments
@@ -215,8 +257,18 @@ error_log(
 
         $existingPayment = $stmt->fetchColumn();
 
-        // 9. Catat pembayaran jika belum ada
+        // 10. Catat pembayaran jika belum ada
         if (!$existingPayment) {
+
+            $paymentType = preg_replace(
+                '/[^a-zA-Z0-9_]/',
+                "",
+                $paymentType
+            );
+
+            if ($paymentType === "") {
+                $paymentType = "other";
+            }
 
             $method = "midtrans_" .
                 substr($paymentType, 0, 30);
@@ -242,7 +294,7 @@ error_log(
             ]);
         }
 
-        // 10. Ubah status pesanan menjadi diproses
+        // 11. Ubah status pesanan menjadi diproses
         // Jangan mengubah pesanan yang sudah selesai
         if (in_array(
             $order["status"],
@@ -280,7 +332,7 @@ error_log(
         );
     }
 
-    // 11. Simpan semua perubahan
+    // 12. Simpan semua perubahan
     $pdo->commit();
 
     http_response_code(200);
@@ -309,15 +361,6 @@ error_log(
     ]);
 
 } catch (Throwable $e) {
-
-error_log(
-    date("Y-m-d H:i:s") .
-    " | WEBHOOK ERROR: " .
-    $e->getMessage() .
-    PHP_EOL,
-    3,
-    "C:/xampp/cheese-fruit-webhook-debug.log"
-);
 
     if ($pdo->inTransaction()) {
         $pdo->rollBack();

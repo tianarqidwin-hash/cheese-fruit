@@ -107,10 +107,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     try {
         if ($action === "save") {
 
-            $id = filter_var(
-                $_POST["id"] ?? null,
-                FILTER_VALIDATE_INT
-            );
+            $idRaw = trim((string)($_POST["id"] ?? ""));
+
+$id = null;
+
+if ($idRaw !== "" && $idRaw !== "0") {
+    $id = filter_var(
+        $idRaw,
+        FILTER_VALIDATE_INT
+    );
+
+    if ($id === false || $id < 1) {
+        throw new Exception("ID produk tidak valid.");
+    }
+}
 
             $name = trim($_POST["name"] ?? "");
             $description = trim(
@@ -484,21 +494,6 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
 </head>
 <body>
 
-<!-- Navigasi admin lama tetap digunakan -->
-<header class="navbar">
-    <a href="index.php" class="logo">
-        CHEESE FRUIT.
-    </a>
-
-    <nav>
-        <a href="index.php">Dashboard</a>
-        <a href="products.php">Produk</a>
-        <a href="orders.php">Pesanan</a>
-        <a href="payments.php">Pembayaran</a>
-        <a href="reports.php">Rekap Penjualan</a>
-        <a href="../logout.php">Logout</a>
-    </nav>
-</header>
 
 <main class="products-page">
 

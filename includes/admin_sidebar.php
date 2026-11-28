@@ -1,6 +1,5 @@
-
 <?php
-// Sidebar khusus admin Cheese Suit
+// Sidebar khusus admin Cheese Fruit
 
 $currentPage = basename(
     $_SERVER["SCRIPT_NAME"] ?? ""
@@ -8,22 +7,44 @@ $currentPage = basename(
 
 $activeMenu = match ($currentPage) {
     "index.php" => "dashboard",
+
     "products.php" => "products",
+
     "orders.php",
     "update_order_status.php" => "orders",
+
     "payments.php",
     "payment_proof.php" => "payments",
+
     "reports.php" => "reports",
+
     default => ""
 };
+
+// Membuat URL otomatis untuk localhost dan Railway
+$adminUrl = function ($path) {
+    return htmlspecialchars(
+        baseUrl("admin/" . $path),
+        ENT_QUOTES,
+        "UTF-8"
+    );
+};
+
+$logoutUrl = htmlspecialchars(
+    baseUrl("logout.php"),
+    ENT_QUOTES,
+    "UTF-8"
+);
 ?>
 
 <aside class="cs-admin-sidebar">
 
-    <a href="/cheese-fruit/admin/index.php"
+    <a href="<?= $adminUrl('index.php') ?>"
        class="cs-admin-brand">
+
         <span class="cs-brand-icon">CS</span>
         <span>CHEESE FRUIT.</span>
+
     </a>
 
     <div class="cs-sidebar-label">
@@ -32,37 +53,32 @@ $activeMenu = match ($currentPage) {
 
     <nav class="cs-sidebar-nav">
 
-        <a href="/cheese-fruit/admin/index.php"
-           class="<?= $activeMenu === 'dashboard'
-               ? 'active' : '' ?>">
+        <a href="<?= $adminUrl('index.php') ?>"
+           class="<?= $activeMenu === 'dashboard' ? 'active' : '' ?>">
             <span>▣</span>
             Dashboard
         </a>
 
-        <a href="/cheese-fruit/admin/products.php"
-           class="<?= $activeMenu === 'products'
-               ? 'active' : '' ?>">
+        <a href="<?= $adminUrl('products.php') ?>"
+           class="<?= $activeMenu === 'products' ? 'active' : '' ?>">
             <span>◇</span>
             Kelola Produk
         </a>
 
-        <a href="/cheese-fruit/admin/orders.php"
-           class="<?= $activeMenu === 'orders'
-               ? 'active' : '' ?>">
+        <a href="<?= $adminUrl('orders.php') ?>"
+           class="<?= $activeMenu === 'orders' ? 'active' : '' ?>">
             <span>▤</span>
             Kelola Pesanan
         </a>
 
-        <a href="/cheese-fruit/admin/payments.php"
-           class="<?= $activeMenu === 'payments'
-               ? 'active' : '' ?>">
+        <a href="<?= $adminUrl('payments.php') ?>"
+           class="<?= $activeMenu === 'payments' ? 'active' : '' ?>">
             <span>◈</span>
             Pembayaran
         </a>
 
-        <a href="/cheese-fruit/admin/reports.php"
-           class="<?= $activeMenu === 'reports'
-               ? 'active' : '' ?>">
+        <a href="<?= $adminUrl('reports.php') ?>"
+           class="<?= $activeMenu === 'reports' ? 'active' : '' ?>">
             <span>▥</span>
             Rekap Penjualan
         </a>
@@ -70,10 +86,12 @@ $activeMenu = match ($currentPage) {
     </nav>
 
     <div class="cs-sidebar-bottom">
-        <a href="/cheese-fruit/logout.php">
+
+        <a href="<?= $logoutUrl ?>">
             <span>↪</span>
             Logout
         </a>
+
     </div>
 
 </aside>
