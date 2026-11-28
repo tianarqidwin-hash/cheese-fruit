@@ -137,10 +137,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         // Hapus keranjang hanya setelah transaksi sukses
         $_SESSION["cart"] = [];
 
-        header(
-            "Location: order_success.php?id=" . (int) $orderId
-        );
-        exit;
+      header(
+    "Location: order_success.php?id=" . (int) $orderId
+);
+exit;
 
     } catch (Exception $e) {
 
@@ -206,7 +206,7 @@ function e($value) {
 </head>
 <body>
 
-//naviigasi//
+
 <?php require __DIR__ . "/../includes/customer_nav.php"; ?>
 
 <main class="container">

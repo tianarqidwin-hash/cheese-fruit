@@ -1,8 +1,9 @@
 <?php
-require_once "../includes/functions.php";
+
+require_once __DIR__ . "/../includes/functions.php";
 requireCustomer();
 
-require_once "../config/midtrans.php";
+require_once __DIR__ . "/../config/midtrans.php";
 
 $orderId = filter_input(
     INPUT_GET,
