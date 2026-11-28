@@ -1,5 +1,5 @@
 <?php
-
+date_default_timezone_set("Asia/Jakarta");
 $isRailway = getenv("RAILWAY_ENVIRONMENT") !== false;
 
 $host = $isRailway
@@ -33,6 +33,7 @@ try {
             PDO::ATTR_EMULATE_PREPARES => false
         ]
     );
+    $pdo->exec("SET time_zone = '+07:00'");
 } catch (PDOException $e) {
     error_log("Database connection error: " . $e->getMessage());
     http_response_code(503);

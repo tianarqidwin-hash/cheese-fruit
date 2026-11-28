@@ -1,10 +1,13 @@
-
 <?php
-session_start();
 
+require_once __DIR__ . "/includes/functions.php";
+
+// Hapus seluruh data session
 $_SESSION = [];
 
+// Hapus cookie session jika digunakan
 if (ini_get("session.use_cookies")) {
+
     $params = session_get_cookie_params();
 
     setcookie(
@@ -18,7 +21,11 @@ if (ini_get("session.use_cookies")) {
     );
 }
 
-session_destroy();
+// Hancurkan session
+if (session_status() === PHP_SESSION_ACTIVE) {
+    session_destroy();
+}
 
-header("Location: /cheese-fruit/login.php");
+// Kembali ke halaman login
+header("Location: " . baseUrl("login.php"));
 exit;
