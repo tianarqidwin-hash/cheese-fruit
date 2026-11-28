@@ -1,6 +1,14 @@
 <?php
 
+
 if (session_status() === PHP_SESSION_NONE) {
+    if (headers_sent($file, $line)) {
+        error_log(
+            "SESSION DEBUG: Output dimulai dari " .
+            $file . " baris " . $line
+        );
+    }
+
     session_start();
 }
 
