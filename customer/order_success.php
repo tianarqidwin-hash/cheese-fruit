@@ -1,5 +1,6 @@
 <?php
-require_once "../includes/functions.php";
+
+require_once __DIR__ . "/../includes/functions.php";
 requireCustomer();
 
 $orderId = filter_input(
@@ -9,7 +10,7 @@ $orderId = filter_input(
 );
 
 if (!$orderId) {
-    header("Location: catalog.php");
+    header("Location: " . baseUrl("customer/catalog.php"));
     exit;
 }
 
@@ -43,16 +44,19 @@ function e($value) {
 
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Pesanan Berhasil | Cheese Suit</title>
+    <title>Pesanan Berhasil | Cheese Fruit</title>
 
     <link rel="stylesheet"
           href="../assets/css/style.css">
 </head>
+
 <body>
 
 <?php require __DIR__ . "/../includes/customer_nav.php"; ?>
@@ -60,6 +64,7 @@ function e($value) {
 <main class="container">
 
     <div class="success-page">
+
         <div class="card success-card">
 
             <div class="success-icon">✓</div>
@@ -67,48 +72,63 @@ function e($value) {
             <span class="eyebrow">ORDER CREATED</span>
 
             <h1>Pesanan Berhasil Dibuat!</h1>
-            
+
             <div class="order-info">
 
                 <p>
                     Kode Pesanan
-                    <strong><?= e($order["order_code"]) ?></strong>
+                    <strong>
+                        <?= e($order["order_code"]) ?>
+                    </strong>
                 </p>
 
                 <p>
                     Total Produk
-                    <strong><?= rupiah($order["total"]) ?></strong>
+                    <strong>
+                        <?= rupiah($order["total"]) ?>
+                    </strong>
                 </p>
 
                 <p>
                     Status
-                    <strong>Menunggu Pembayaran</strong>
+                    <strong>
+                        <?= e($order["status"]) ?>
+                    </strong>
                 </p>
 
             </div>
 
             <p class="checkout-note">
-            Pesananmu berhasil dicatat.
-            Klik Bayar Sekarang untuk melanjutkan
-            pembayaran.
+                Pesananmu berhasil dicatat.
+                Klik Bayar Sekarang untuk melanjutkan
+                pembayaran.
             </p>
 
+            <?php if ($order["status"] === "menunggu_pembayaran"): ?>
 
-<?php if ($order["status"] === "menunggu_pembayaran"): ?>
-   
-<a
-    href="/cheese-fruit/customer/payment.php?order_id=<?= (int)$order["id"] ?>"
-    class="btn"
->
-    Bayar Sekarang
-</a>
-<?php endif; ?>
+                <a
+                    href="<?= e(
+                        baseUrl(
+                            "customer/payment.php?order_id=" .
+                            (int) $order["id"]
+                        )
+                    ) ?>"
+                    class="btn"
+                >
+                    Bayar Sekarang
+                </a>
 
-            <a href="catalog.php" class="btn">
+            <?php endif; ?>
+
+            <a
+                href="<?= e(baseUrl("customer/catalog.php")) ?>"
+                class="btn"
+            >
                 Kembali ke Katalog
             </a>
 
         </div>
+
     </div>
 
 </main>
