@@ -496,3 +496,28 @@
         flex-direction: column;
     }
 }
+
+/* Shared sidebar: stable navigation and mobile accessibility */
+.admin-sidebar { box-sizing: border-box; }
+.admin-menu a:focus-visible,
+.admin-sidebar-bottom a:focus-visible,
+.admin-brand:focus-visible {
+    outline: 2px solid #e7be74;
+    outline-offset: 3px;
+}
+@media (max-width: 800px) {
+    .admin-sidebar-bottom {
+        display: block;
+        padding: 6px 4px 2px;
+        border-top: 0;
+        margin-top: 2px;
+    }
+    .admin-sidebar-bottom p,
+    .admin-sidebar-bottom strong { display: none; }
+    .admin-sidebar-bottom a {
+        display: inline-block;
+        margin-top: 0;
+        padding: 4px 8px;
+        font-size: 12px;
+    }
+}

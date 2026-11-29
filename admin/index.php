@@ -96,49 +96,7 @@ $statusNames = [
 <div class="admin-shell">
 
     <!-- SIDEBAR -->
-    <aside class="admin-sidebar">
-
-        <a href="index.php" class="admin-brand">
-            <span class="admin-brand-icon">CS</span>
-            <span>JS.Official</span>
-        </a>
-
-        <p class="admin-menu-label">MAIN MENU</p>
-
-        <nav class="admin-menu">
-            <a class="selected" href="index.php">
-                ◫ &nbsp; Dashboard
-            </a>
-
-            <a href="products.php">
-                ◇ &nbsp; Kelola Produk
-            </a>
-
-            <a href="orders.php">
-                ▤ &nbsp; Kelola Pesanan
-            </a>
-
-            <a href="payments.php">
-                ◈ &nbsp; Pembayaran
-            </a>
-
-            <a href="reports.php">
-                ▥ &nbsp; Rekap Penjualan
-            </a>
-        </nav>
-
-        <div class="admin-sidebar-bottom">
-            <p>Signed in as</p>
-            <strong>
-                <?= e($_SESSION["user"]["name"]) ?>
-            </strong>
-
-            <a href="../logout.php">
-                Keluar dari Admin →
-            </a>
-        </div>
-
-    </aside>
+        <?php require __DIR__ . "/../includes/admin_sidebar.php"; ?>
 
     <!-- KONTEN -->
     <main class="admin-main">

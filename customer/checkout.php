@@ -1,5 +1,5 @@
 <?php
-require_once "../includes/functions.php";
+require_once __DIR__ . "/../includes/functions.php";
 requireCustomer();
 
 if (empty($_SESSION["cart"])) {
@@ -10,12 +10,29 @@ if (empty($_SESSION["cart"])) {
 $error = "";
 $cart = $_SESSION["cart"];
 
+// Informasi penerima dan pengiriman disimpan untuk setiap pesanan.
+$recipientName = trim((string) ($_POST["recipient_name"] ?? ($_SESSION["user"]["name"] ?? "")));
+$recipientPhone = trim((string) ($_POST["recipient_phone"] ?? ""));
+$shippingAddress = trim((string) ($_POST["shipping_address"] ?? ""));
+$deliveryNote = trim((string) ($_POST["delivery_note"] ?? ""));
+
 // Proses pembuatan pesanan
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     verifyCsrf();
 
-    try {
+    // Batasi panjang dan pastikan informasi pengiriman benar-benar diisi.
+    if ($recipientName === "" || strlen($recipientName) > 150) {
+        $error = "Nama lengkap wajib diisi (maksimal 150 karakter).";
+    } elseif (!preg_match('/^\+?[0-9][0-9\s-]{7,18}$/D', $recipientPhone)) {
+        $error = "Nomor WhatsApp / Telepon tidak valid.";
+    } elseif ($shippingAddress === "" || strlen($shippingAddress) > 1000) {
+        $error = "Alamat lengkap wajib diisi (maksimal 1000 karakter).";
+    } elseif (strlen($deliveryNote) > 500) {
+        $error = "Catatan pengiriman maksimal 500 karakter.";
+    }
+
+    if ($error === "") try {
         $pdo->beginTransaction();
 
         // Urutkan ID untuk mengurangi risiko deadlock
@@ -83,14 +100,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         // Simpan pesanan utama
         $stmt = $pdo->prepare(
             "INSERT INTO orders
-             (user_id, order_code, total, status)
-             VALUES (?, ?, ?, 'menunggu_pembayaran')"
+             (user_id, order_code, total, status,
+              recipient_name, recipient_phone, shipping_address, delivery_note)
+             VALUES (?, ?, ?, 'menunggu_pembayaran', ?, ?, ?, ?)"
         );
 
         $stmt->execute([
             $_SESSION["user"]["id"],
             $orderCode,
-            $total
+            $total,
+            $recipientName,
+            $recipientPhone,
+            $shippingAddress,
+            $deliveryNote !== "" ? $deliveryNote : null
         ]);
 
         $orderId = $pdo->lastInsertId();
@@ -204,6 +226,23 @@ function e($value) {
     <link rel="stylesheet"
           href="../assets/css/style.css">
 
+    <style>
+      .customer-delivery-form { margin: 24px 0; display: grid; gap: 16px; }
+      .customer-delivery-form h2 { margin: 0 0 4px; }
+      .customer-delivery-field { display: grid; gap: 7px; }
+      .customer-delivery-field label { font-weight: 700; }
+      .customer-delivery-field input,
+      .customer-delivery-field textarea {
+        display: block; box-sizing: border-box; width: 100%; max-width: 100%;
+        padding: 12px 14px; border: 1px solid #d8cbb5; border-radius: 10px;
+        background: #fffdf9; color: #252018; font: inherit; font-size: 16px;
+      }
+      .customer-delivery-field input:focus-visible,
+      .customer-delivery-field textarea:focus-visible {
+        outline: 3px solid #ffcd38; outline-offset: 2px;
+      }
+      @media(max-width:600px) { .customer-delivery-form { gap: 14px; } }
+    </style>
 </head>
 <body>
 
@@ -273,6 +312,36 @@ function e($value) {
                 <input type="hidden"
                        name="csrf_token"
                        value="<?= e(csrfToken()) ?>">
+
+                <div class="customer-delivery-form">
+                    <h2>Informasi Pelanggan</h2>
+                    <div class="customer-delivery-field">
+                        <label for="recipient_name">Nama Lengkap</label>
+                        <input id="recipient_name" name="recipient_name"
+                               type="text" maxlength="150" autocomplete="name"
+                               value="<?= e($recipientName) ?>" required>
+                    </div>
+                    <div class="customer-delivery-field">
+                        <label for="recipient_phone">Nomor WhatsApp / Telepon</label>
+                        <input id="recipient_phone" name="recipient_phone"
+                               type="tel" inputmode="tel" maxlength="20"
+                               autocomplete="tel" placeholder="08xxxxxxxxxx"
+                               value="<?= e($recipientPhone) ?>" required>
+                    </div>
+                    <div class="customer-delivery-field">
+                        <label for="shipping_address">Alamat Lengkap</label>
+                        <textarea id="shipping_address" name="shipping_address"
+                                  rows="3" maxlength="1000" autocomplete="street-address"
+                                  placeholder="Jalan, nomor rumah, RT/RW, desa, kecamatan..."
+                                  required><?= e($shippingAddress) ?></textarea>
+                    </div>
+                    <div class="customer-delivery-field">
+                        <label for="delivery_note">Catatan Pengiriman</label>
+                        <textarea id="delivery_note" name="delivery_note"
+                                  rows="2" maxlength="500"
+                                  placeholder="Contoh: Rumah pagar hitam"><?= e($deliveryNote) ?></textarea>
+                    </div>
+                </div>
 
                 <button class="btn"
                         type="submit"

@@ -109,8 +109,6 @@ function paymentStatusLabel($status) {
 
     <link rel="stylesheet"
           href="../assets/css/style.css">
-          <link rel="stylesheet"
-      href="../assets/css/admin-unified.css">
 
     <style>
         body {
@@ -312,9 +310,16 @@ function paymentStatusLabel($status) {
             }
         }
     </style>
+    <link rel="stylesheet" href="../assets/css/admin-dashboard.css">
 </head>
 
 <body>
+
+<div class="admin-shell">
+    <?php require __DIR__ . "/../includes/admin_sidebar.php"; ?>
+
+    <div class="admin-main">
+
 
 
 <main class="payment-page">
@@ -469,6 +474,9 @@ function paymentStatusLabel($status) {
     </section>
 
 </main>
+    </div>
+</div>
+
 
 </body>
 </html>

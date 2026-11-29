@@ -71,8 +71,6 @@ $transactions = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     <link rel="stylesheet"
           href="../assets/css/style.css">
-          <link rel="stylesheet"
-      href="../assets/css/admin-unified.css">
 
     <link rel="stylesheet"
           href="../assets/css/admin-dashboard.css">
@@ -82,25 +80,7 @@ $transactions = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 <div class="admin-shell">
 
-    <aside class="admin-sidebar">
-
-        <a href="index.php" class="admin-brand">
-            <span class="admin-brand-icon">CS</span>
-            <span>JS.Official.</span>
-        </a>
-
-        <p class="admin-menu-label">MAIN MENU</p>
-
-
-        <div class="admin-sidebar-bottom">
-            <p>Signed in as</p>
-            <strong>
-                <?= e($_SESSION["user"]["name"]) ?>
-            </strong>
-            <a href="../logout.php">Logout →</a>
-        </div>
-
-    </aside>
+        <?php require __DIR__ . "/../includes/admin_sidebar.php"; ?>
 
     <main class="admin-main">
 

@@ -110,9 +110,16 @@ if (!function_exists("orderStatus")) {
     <link rel="stylesheet"
           href="../assets/css/style.css">
 
+    <link rel="stylesheet" href="../assets/css/admin-dashboard.css">
 </head>
 
 <body>
+
+<div class="admin-shell">
+    <?php require __DIR__ . "/../includes/admin_sidebar.php"; ?>
+
+    <div class="admin-main">
+
 
 <main class="container">
 
@@ -159,6 +166,7 @@ if (!function_exists("orderStatus")) {
                             <th>Tanggal</th>
                             <th>Total</th>
                             <th>Status</th>
+                            <th>Aksi</th>
                         </tr>
 
                     </thead>
@@ -207,6 +215,14 @@ if (!function_exists("orderStatus")) {
 
                             </td>
 
+                            <td>
+                                <a href="orders.php?id=<?= (int) $order["id"] ?>#detail-pesanan"
+                                   class="btn btn-outline"
+                                   style="white-space: nowrap;">
+                                    Lihat Detail
+                                </a>
+                            </td>
+
                         </tr>
 
                     <?php endforeach; ?>
@@ -224,7 +240,7 @@ if (!function_exists("orderStatus")) {
 
     <?php if ($selectedOrder): ?>
 
-        <section class="card order-detail">
+        <section class="card order-detail" id="detail-pesanan">
 
             <span class="eyebrow">ORDER DETAILS</span>
 
@@ -251,6 +267,26 @@ if (!function_exists("orderStatus")) {
                         $selectedOrder["customer_phone"]
                         ?: "Belum diisi"
                     ) ?>
+                </p>
+
+                <p>
+                    <strong>Nama Penerima:</strong>
+                    <?= e($selectedOrder["recipient_name"] ?: $selectedOrder["customer_name"]) ?>
+                </p>
+
+                <p>
+                    <strong>Nomor WhatsApp / Telepon:</strong>
+                    <?= e($selectedOrder["recipient_phone"] ?: "Belum diisi") ?>
+                </p>
+
+                <p>
+                    <strong>Alamat Lengkap:</strong>
+                    <?= nl2br(e($selectedOrder["shipping_address"] ?: "Belum diisi")) ?>
+                </p>
+
+                <p>
+                    <strong>Catatan Pengiriman:</strong>
+                    <?= nl2br(e($selectedOrder["delivery_note"] ?: "-")) ?>
                 </p>
 
                 <p>
@@ -321,15 +357,6 @@ if (!function_exists("orderStatus")) {
                 <h2>
                     <?= rupiah($selectedOrder["total"]) ?>
                 </h2>
-
-            </div>
-
-
-            <div class="alert success">
-
-                Pesanan sudah tercatat.
-                Verifikasi pembayaran akan tersedia
-                pada langkah berikutnya.
 
             </div>
 
@@ -412,6 +439,9 @@ if (!function_exists("orderStatus")) {
     <?php endif; ?>
 
 </main>
+    </div>
+</div>
+
 
 </body>
 </html>

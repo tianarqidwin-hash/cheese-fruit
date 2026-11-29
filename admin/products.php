@@ -490,8 +490,15 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
             }
         }
     </style>
+    <link rel="stylesheet" href="../assets/css/admin-dashboard.css">
 </head>
 <body>
+
+<div class="admin-shell">
+    <?php require __DIR__ . "/../includes/admin_sidebar.php"; ?>
+
+    <div class="admin-main">
+
 
 
 <main class="products-page">
@@ -761,6 +768,9 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </section>
 
 </main>
+    </div>
+</div>
+
 
 </body>
 </html>

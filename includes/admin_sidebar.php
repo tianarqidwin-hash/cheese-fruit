@@ -1,97 +1,41 @@
 <?php
-// Sidebar khusus admin Cheese Fruit
-
-$currentPage = basename(
-    $_SERVER["SCRIPT_NAME"] ?? ""
-);
-
-$activeMenu = match ($currentPage) {
-    "index.php" => "dashboard",
-
-    "products.php" => "products",
-
-    "orders.php",
-    "update_order_status.php" => "orders",
-
-    "payments.php",
-    "payment_proof.php" => "payments",
-
-    "reports.php" => "reports",
-
-    default => ""
-};
-
-// Membuat URL otomatis untuk localhost dan Railway
-$adminUrl = function ($path) {
-    return htmlspecialchars(
-        baseUrl("admin/" . $path),
-        ENT_QUOTES,
-        "UTF-8"
-    );
-};
-
-$logoutUrl = htmlspecialchars(
-    baseUrl("logout.php"),
-    ENT_QUOTES,
-    "UTF-8"
-);
+// Sidebar bersama untuk semua halaman admin Cheese Fruit.
+// Halaman aktif mengikuti nama file yang sedang dibuka.
+$currentAdminPage = basename($_SERVER["SCRIPT_NAME"] ?? "");
+$adminMenuItems = [
+    ["index.php", "◫", "Dashboard"],
+    ["products.php", "◇", "Kelola Produk"],
+    ["orders.php", "▤", "Kelola Pesanan"],
+    ["payments.php", "◈", "Pembayaran"],
+    ["reports.php", "▥", "Rekap Penjualan"],
+];
+if ($currentAdminPage === "update_order_status.php") {
+    $currentAdminPage = "orders.php";
+} elseif ($currentAdminPage === "payment_proof.php") {
+    $currentAdminPage = "payments.php";
+}
 ?>
-
-<aside class="cs-admin-sidebar">
-
-    <a href="<?= $adminUrl('index.php') ?>"
-       class="cs-admin-brand">
-
-        <span class="cs-brand-icon">CS</span>
-        <span>CHEESE FRUIT.</span>
-
+<aside class="admin-sidebar">
+    <a href="<?= htmlspecialchars(baseUrl('admin/index.php'), ENT_QUOTES, 'UTF-8') ?>" class="admin-brand">
+        <span class="admin-brand-icon">CS</span>
+        <span>JS.Official</span>
     </a>
 
-    <div class="cs-sidebar-label">
-        MAIN MENU
-    </div>
+    <p class="admin-menu-label">MAIN MENU</p>
 
-    <nav class="cs-sidebar-nav">
-
-        <a href="<?= $adminUrl('index.php') ?>"
-           class="<?= $activeMenu === 'dashboard' ? 'active' : '' ?>">
-            <span>▣</span>
-            Dashboard
-        </a>
-
-        <a href="<?= $adminUrl('products.php') ?>"
-           class="<?= $activeMenu === 'products' ? 'active' : '' ?>">
-            <span>◇</span>
-            Kelola Produk
-        </a>
-
-        <a href="<?= $adminUrl('orders.php') ?>"
-           class="<?= $activeMenu === 'orders' ? 'active' : '' ?>">
-            <span>▤</span>
-            Kelola Pesanan
-        </a>
-
-        <a href="<?= $adminUrl('payments.php') ?>"
-           class="<?= $activeMenu === 'payments' ? 'active' : '' ?>">
-            <span>◈</span>
-            Pembayaran
-        </a>
-
-        <a href="<?= $adminUrl('reports.php') ?>"
-           class="<?= $activeMenu === 'reports' ? 'active' : '' ?>">
-            <span>▥</span>
-            Rekap Penjualan
-        </a>
-
+    <nav class="admin-menu" aria-label="Menu admin">
+        <?php foreach ($adminMenuItems as [$adminFile, $adminIcon, $adminLabel]): ?>
+            <a href="<?= htmlspecialchars(baseUrl('admin/' . $adminFile), ENT_QUOTES, 'UTF-8') ?>"
+               class="<?= $currentAdminPage === $adminFile ? 'selected' : '' ?>"
+               <?= $currentAdminPage === $adminFile ? 'aria-current="page"' : '' ?>>
+                <?= $adminIcon ?> &nbsp; <?= htmlspecialchars($adminLabel, ENT_QUOTES, 'UTF-8') ?>
+            </a>
+        <?php endforeach; ?>
     </nav>
 
-    <div class="cs-sidebar-bottom">
-
-        <a href="<?= $logoutUrl ?>">
-            <span>↪</span>
-            Logout
-        </a>
-
+    <div class="admin-sidebar-bottom">
+        <p>Signed in as</p>
+        <strong><?= htmlspecialchars((string) ($_SESSION["user"]["name"] ?? ""), ENT_QUOTES, "UTF-8") ?></strong>
+        <a href="<?= htmlspecialchars(baseUrl('logout.php'), ENT_QUOTES, 'UTF-8') ?>">Keluar dari Admin →</a>
     </div>
-
 </aside>
