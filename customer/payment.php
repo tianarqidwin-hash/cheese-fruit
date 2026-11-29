@@ -183,7 +183,6 @@ if (!function_exists("e")) {
 
     <link rel="stylesheet"
           href="../assets/css/style.css">
-
 </head>
 
 <body>

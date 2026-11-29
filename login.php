@@ -182,7 +182,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <body>
     <main class="login-card">
         <div class="brand">
-            <div class="brand-icon">🧀</div>
             <h1>Cheese Fruit</h1>
             <p>Selamat datang kembali!<br>Masuk untuk melanjutkan pesananmu.</p>
         </div>
