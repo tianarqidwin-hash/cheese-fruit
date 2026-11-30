@@ -25,7 +25,21 @@ function e($v) {
 }
 
 function statusLabel($status) {
-    return ucwords(str_replace("_", " ", $status));
+    return orderStatusLabel($status);
+}
+
+function statusClass($status) {
+    $aliases = [
+        "settlement" => "selesai",
+        "capture" => "diterima",
+        "success" => "selesai",
+        "processing" => "diproses",
+        "shipping" => "diantar"
+    ];
+
+    $status = (string) $status;
+
+    return orderStatusTone($aliases[$status] ?? $status);
 }
 ?>
 <!DOCTYPE html>
@@ -33,7 +47,7 @@ function statusLabel($status) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Pesanan Saya | Cheese Suit</title>
+    <title>Pesanan Saya | Cheese Fruit</title>
     <link rel="stylesheet" href="../assets/css/style.css">
 </head>
 <body>
@@ -52,10 +66,14 @@ function statusLabel($status) {
 
     <section class="card">
         <?php if (!$orders): ?>
-            <p>Belum ada pesanan.</p>
-            <a class="btn" href="catalog.php">
-                Mulai Belanja
-            </a>
+            <div class="empty-state">
+                <div class="empty-icon">📦</div>
+                <h2>Belum ada pesanan</h2>
+                <p>Yuk, mulai belanja camilan favoritmu.</p>
+                <a class="btn" href="catalog.php">
+                    Mulai Belanja
+                </a>
+            </div>
         <?php else: ?>
             <div class="table-responsive">
                 <table>
@@ -66,28 +84,46 @@ function statusLabel($status) {
                         <th>Total</th>
                         <th>Status Pesanan</th>
                         <th>Pembayaran</th>
+                        <th>Aksi</th>
                     </tr>
                     </thead>
                     <tbody>
                     <?php foreach ($orders as $o): ?>
                         <tr>
-                            <td><?= e($o["order_code"]) ?></td>
+                            <td>
+                                <a class="tracking-link"
+                                   href="order_tracking.php?order_id=<?= (int)$o["id"] ?>">
+                                    <?= e($o["order_code"]) ?>
+                                </a>
+                            </td>
                             <td><?= e($o["created_at"]) ?></td>
                             <td><?= rupiah($o["total"]) ?></td>
-                            <td><?= e(statusLabel($o["status"])) ?></td>
+                            <td>
+                                <span class="status <?= e(statusClass($o["status"])) ?>">
+                                    <?= e(statusLabel($o["status"])) ?>
+                                </span>
+                            </td>
                             <td>
                                 <?php if ($o["status"] === "menunggu_pembayaran"): ?>
-                                    <a href="payment.php?order_id=<?= (int)$o["id"] ?>" class="btn">
-    Bayar Sekarang
-</a>
+                                    <a href="payment.php?order_id=<?= (int)$o["id"] ?>" class="btn btn-small">
+                                        Bayar Sekarang
+                                    </a>
                                 <?php else: ?>
-                                    <?= e(
-                                        statusLabel(
-                                            $o["payment_status"]
-                                            ?? $o["status"]
-                                        )
-                                    ) ?>
+                                    <span class="status <?= e(statusClass($o["payment_status"] ?? $o["status"])) ?>">
+                                        <?= e(
+                                            statusLabel(
+                                                $o["payment_status"]
+                                                ?? $o["status"]
+                                            )
+                                        ) ?>
+                                    </span>
                                 <?php endif; ?>
+                            </td>
+                            <td>
+                                <a href="order_tracking.php?order_id=<?= (int)$o["id"] ?>"
+                                   class="btn btn-small btn-outline">
+                                    Lacak
+                                </a>
                             </td>
                         </tr>
                     <?php endforeach; ?>

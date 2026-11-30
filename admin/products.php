@@ -323,207 +323,56 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <meta name="viewport"
           content="width=device-width, initial-scale=1">
 
-    <title>Kelola Produk - Cheese Suit</title>
+    <title>Kelola Produk - Cheese Fruit</title>
 
     <link rel="stylesheet"
           href="../assets/css/style.css">
 
-    <style>
-        body {
-            background: #faf7f1;
-            color: #493626;
-            font-family: Arial, sans-serif;
-        }
-
-        .products-page {
-            max-width: 1200px;
-            padding: 35px 20px;
-            margin: 0 auto;
-        }
-
-        .products-title h1 {
-            margin-bottom: 8px;
-            color: #5d3c22;
-        }
-
-        .products-title p {
-            color: #8e7965;
-        }
-
-        .products-panel {
-            background: #fff;
-            padding: 25px;
-            margin: 25px 0;
-            border: 1px solid #ecdfcf;
-            border-radius: 18px;
-        }
-
-        .products-form {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 18px;
-        }
-
-        .products-field {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .products-field.full {
-            grid-column: 1 / -1;
-        }
-
-        .products-field label {
-            font-weight: 700;
-            font-size: 13px;
-        }
-
-        .products-field input,
-        .products-field textarea {
-            width: 100%;
-            box-sizing: border-box;
-            border: 1px solid #decfbd;
-            border-radius: 10px;
-            padding: 12px;
-            font: inherit;
-        }
-
-        .products-check {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .products-check input {
-            width: auto;
-        }
-
-        .products-button {
-            padding: 12px 18px;
-            border: none;
-            border-radius: 10px;
-            background: #a8773e;
-            color: white;
-            font-weight: 700;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-block;
-        }
-
-        .products-button.secondary {
-            background: #f0e5d8;
-            color: #67482c;
-        }
-
-        .products-button.small {
-            padding: 8px 12px;
-            font-size: 12px;
-        }
-
-        .products-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .products-image {
-            width: 80px;
-            height: 80px;
-            object-fit: cover;
-            border-radius: 12px;
-            background: #f1ece4;
-        }
-
-        .products-preview {
-            width: 160px;
-            height: 160px;
-            object-fit: cover;
-            border-radius: 14px;
-            border: 1px solid #ecdfcf;
-        }
-
-        .products-table-wrap {
-            overflow-x: auto;
-        }
-
-        .products-table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 760px;
-        }
-
-        .products-table th,
-        .products-table td {
-            padding: 14px;
-            text-align: left;
-            border-bottom: 1px solid #eee5da;
-            vertical-align: middle;
-        }
-
-        .products-table th {
-            background: #fcf7f0;
-            font-size: 12px;
-        }
-
-        .products-note {
-            font-size: 12px;
-            color: #8d7763;
-        }
-
-        .products-message {
-            padding: 14px;
-            margin-top: 18px;
-            border-radius: 10px;
-            background: #e5f5e9;
-            color: #287047;
-        }
-
-        .products-message.error {
-            background: #ffe9e6;
-            color: #ab4639;
-        }
-
-        @media (max-width: 650px) {
-            .products-form {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-    <link rel="stylesheet" href="../assets/css/admin-dashboard.css">
+    <link rel="stylesheet"
+          href="../assets/css/admin-dashboard.css">
 </head>
-<body>
+<body class="admin-body">
 
 <div class="admin-shell">
     <?php require __DIR__ . "/../includes/admin_sidebar.php"; ?>
 
     <div class="admin-main">
 
+<main class="admin-page">
 
+    <div class="admin-topbar">
+        <div>
+            <span class="admin-eyebrow">KATALOG</span>
+            <h1>Kelola Produk</h1>
+            <p>
+                Tambahkan dan perbarui produk,
+                termasuk foto produk.
+            </p>
+        </div>
 
-<main class="products-page">
+        <div class="admin-profile">
+            <span class="admin-avatar">A</span>
 
-    <div class="products-title">
-        <h1>Kelola Produk</h1>
-        <p>
-            Tambahkan dan perbarui produk,
-            termasuk foto produk.
-        </p>
+            <div>
+                <strong>Administrator</strong>
+                <small>Admin Panel</small>
+            </div>
+        </div>
     </div>
 
     <?php if (isset($_GET["saved"])): ?>
-        <div class="products-message">
+        <div class="admin-message success">
             Perubahan produk berhasil disimpan.
         </div>
     <?php endif; ?>
 
     <?php if ($error): ?>
-        <div class="products-message error">
+        <div class="admin-message error">
             <?= productEsc($error) ?>
         </div>
     <?php endif; ?>
 
-    <section class="products-panel">
+    <section class="admin-panel">
 
         <h2>
             <?= $editProduct
@@ -533,7 +382,7 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         <form method="POST"
               enctype="multipart/form-data"
-              class="products-form">
+              class="admin-form-grid">
 
             <input type="hidden"
                    name="csrf_token"
@@ -547,7 +396,7 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
                    name="id"
                    value="<?= (int)($editProduct["id"] ?? 0) ?>">
 
-            <div class="products-field full">
+            <div class="admin-field full">
                 <label>Nama Produk</label>
 
                 <input type="text"
@@ -559,7 +408,7 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
                        ) ?>">
             </div>
 
-            <div class="products-field full">
+            <div class="admin-field full">
                 <label>Deskripsi</label>
 
                 <textarea name="description"
@@ -568,7 +417,7 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 ) ?></textarea>
             </div>
 
-            <div class="products-field">
+            <div class="admin-field">
                 <label>Harga (Rp)</label>
 
                 <input type="number"
@@ -581,7 +430,7 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
                        ) ?>">
             </div>
 
-            <div class="products-field">
+            <div class="admin-field">
                 <label>Stok</label>
 
                 <input type="number"
@@ -594,7 +443,7 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
                        ) ?>">
             </div>
 
-            <div class="products-field full">
+            <div class="admin-field full">
                 <label>Foto Produk</label>
 
                 <?php if (
@@ -607,9 +456,9 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             $editProduct["image"]
                         ) ?>"
                         alt="Foto produk"
-                        class="products-preview">
+                        class="admin-preview">
 
-                    <p class="products-note">
+                    <p class="admin-note">
                         Foto saat ini. Pilih foto baru
                         jika ingin menggantinya.
                     </p>
@@ -620,14 +469,14 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
                        name="image"
                        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
 
-                <span class="products-note">
+                <span class="admin-note">
                     JPG, PNG, atau WebP. Maksimal 2 MB.
                     Kosongkan jika tidak ingin mengganti foto.
                 </span>
             </div>
 
-            <div class="products-field full">
-                <label class="products-check">
+            <div class="admin-field full">
+                <label class="admin-check">
                     <input type="checkbox"
                            name="is_active"
                            value="1"
@@ -638,17 +487,17 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 </label>
             </div>
 
-            <div class="products-field full">
-                <div class="products-actions">
+            <div class="admin-field full">
+                <div class="admin-btn-group">
 
                     <button type="submit"
-                            class="products-button">
+                            class="admin-btn primary">
                         Simpan Produk
                     </button>
 
                     <?php if ($editProduct): ?>
                         <a href="products.php"
-                           class="products-button secondary">
+                           class="admin-btn secondary">
                             Batal Edit
                         </a>
                     <?php endif; ?>
@@ -659,11 +508,11 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
         </form>
     </section>
 
-    <section class="products-panel">
+    <section class="admin-panel">
         <h2>Daftar Produk</h2>
 
-        <div class="products-table-wrap">
-            <table class="products-table">
+        <div class="admin-table-wrap">
+            <table class="admin-table">
                 <thead>
                     <tr>
                         <th>Foto</th>
@@ -681,7 +530,7 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <td>
                             <?php if (!empty($product["image"])): ?>
                                 <img
-                                    class="products-image"
+                                    class="admin-thumb"
                                     src="../<?= productEsc(
                                         $product["image"]
                                     ) ?>"
@@ -689,7 +538,7 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                         $product["name"]
                                     ) ?>">
                             <?php else: ?>
-                                <span class="products-note">
+                                <span class="admin-note">
                                     Belum ada foto
                                 </span>
                             <?php endif; ?>
@@ -714,15 +563,18 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         </td>
 
                         <td>
-                            <?= (int)$product["is_active"] === 1
-                                ? "Aktif" : "Nonaktif" ?>
+                            <span class="admin-badge <?= (int)$product["is_active"] === 1
+                                ? "success" : "neutral" ?>">
+                                <?= (int)$product["is_active"] === 1
+                                    ? "Aktif" : "Nonaktif" ?>
+                            </span>
                         </td>
 
                         <td>
-                            <div class="products-actions">
+                            <div class="admin-btn-group">
 
                                 <a
-                                    class="products-button small"
+                                    class="admin-btn small secondary"
                                     href="products.php?edit=<?= (int)$product["id"] ?>">
                                     Edit
                                 </a>
@@ -743,7 +595,7 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                            value="<?= (int)$product["id"] ?>">
 
                                     <button type="submit"
-                                            class="products-button secondary small">
+                                            class="admin-btn secondary small">
                                         <?= (int)$product["is_active"] === 1
                                             ? "Nonaktifkan"
                                             : "Aktifkan" ?>
@@ -758,7 +610,9 @@ $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <?php if (!$products): ?>
                     <tr>
                         <td colspan="6">
-                            Belum ada produk.
+                            <div class="admin-empty">
+                                Belum ada produk.
+                            </div>
                         </td>
                     </tr>
                 <?php endif; ?>

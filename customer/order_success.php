@@ -91,9 +91,9 @@ function e($value) {
 
                 <p>
                     Status
-                    <strong>
-                        <?= e($order["status"]) ?>
-                    </strong>
+                    <span class="status <?= e(orderStatusTone($order["status"])) ?>">
+                        <?= e(orderStatusLabel($order["status"])) ?>
+                    </span>
                 </p>
 
             </div>
@@ -113,7 +113,7 @@ function e($value) {
                             (int) $order["id"]
                         )
                     ) ?>"
-                    class="btn"
+                    class="btn btn-block"
                 >
                     Bayar Sekarang
                 </a>
@@ -121,8 +121,15 @@ function e($value) {
             <?php endif; ?>
 
             <a
+                href="<?= e(baseUrl("customer/order_tracking.php?order_id=" . (int) $order["id"])) ?>"
+                class="btn btn-outline btn-block"
+            >
+                Lacak Pesanan
+            </a>
+
+            <a
                 href="<?= e(baseUrl("customer/catalog.php")) ?>"
-                class="btn"
+                class="btn btn-outline btn-block"
             >
                 Kembali ke Katalog
             </a>

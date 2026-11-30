@@ -94,7 +94,7 @@ function e($value) {
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Keranjang | Cheese Suit</title>
+    <title>Keranjang | Cheese Fruit</title>
 
     <link rel="stylesheet"
           href="../assets/css/style.css">
@@ -119,8 +119,9 @@ function e($value) {
 
     <?php if (empty($items)): ?>
 
-        <div class="card">
-            <h2>Keranjang masih kosong 🛒</h2>
+        <div class="card empty-state">
+            <div class="empty-icon">🛒</div>
+            <h2>Keranjang masih kosong</h2>
             <p>Yuk, pilih camilan Cheese Fruit favoritmu!</p>
 
             <a href="catalog.php" class="btn">
@@ -171,12 +172,12 @@ function e($value) {
 
                                     <input type="number"
                                            name="quantity"
+                                           class="qty-input"
                                            min="0"
                                            max="<?= (int) $item["stock"] ?>"
-                                           value="<?= (int) $item["quantity"] ?>"
-                                           style="width:70px">
+                                           value="<?= (int) $item["quantity"] ?>">
 
-                                    <button class="btn btn-small">
+                                    <button class="btn btn-small btn-outline">
                                         Ubah
                                     </button>
                                 </form>
@@ -200,7 +201,7 @@ function e($value) {
                                            name="action"
                                            value="remove">
 
-                                    <button class="btn btn-small">
+                                    <button class="btn btn-small btn-outline">
                                         Hapus
                                     </button>
                                 </form>

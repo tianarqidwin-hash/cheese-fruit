@@ -67,7 +67,7 @@ $transactions = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Rekap Penjualan | Cheese Suit</title>
+    <title>Rekap Penjualan | Cheese Fruit</title>
 
     <link rel="stylesheet"
           href="../assets/css/style.css">
@@ -90,6 +90,19 @@ $transactions = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     FINANCIAL OVERVIEW
                 </span>
                 <h1>Rekap Penjualan</h1>
+                <p>
+                    Ringkasan performa penjualan
+                    yang telah terkonfirmasi.
+                </p>
+            </div>
+
+            <div class="admin-profile">
+                <span class="admin-avatar">A</span>
+
+                <div>
+                    <strong>Administrator</strong>
+                    <small>Admin Panel</small>
+                </div>
             </div>
         </div>
 
@@ -220,7 +233,8 @@ $transactions = $stmt->fetchAll(PDO::FETCH_ASSOC);
         </section>
 
         <div class="admin-report-note">
-            Catatan: rekap ini menghitung nilai produk
+            <strong>Catatan:</strong>
+            rekap ini menghitung nilai produk
             dari pesanan yang pembayarannya diterima,
             dikelompokkan berdasarkan tanggal pesanan.
             Rekap ini belum termasuk biaya operasional,

@@ -50,14 +50,20 @@ if (!function_exists("e")) {
 
     <div class="container">
 
-        <span class="eyebrow">MADE WITH LOVE</span>
+        <div class="hero-copy">
 
-        <h1>Something sweet for your day.</h1>
+            <span class="eyebrow">MADE WITH LOVE</span>
 
-        <p>
-            Jelajahi pilihan camilan Cheese
-            yang manis dan gurih.
-        </p>
+            <h1>Something sweet for your day.</h1>
+
+            <p>
+                Jelajahi pilihan camilan Cheese
+                yang manis dan gurih.
+            </p>
+
+        </div>
+
+        <div class="hero-mark">🧀</div>
 
     </div>
 
@@ -186,9 +192,6 @@ if (!function_exists("e")) {
 
                 <div class="product-info">
 
-                    <span class="eyebrow"></span>
-
-
                     <!-- GAMBAR PRODUK -->
 
                     <?php if (!empty($imageSrc)): ?>
@@ -200,13 +203,6 @@ if (!function_exists("e")) {
                                 alt="<?= e($product["name"]) ?>"
                                 class="catalog-product-image"
                                 loading="lazy"
-                                style="
-                                    width: 100%;
-                                    height: 220px;
-                                    object-fit: cover;
-                                    object-position: center;
-                                    display: block;
-                                "
                             >
 
                         </div>
@@ -321,10 +317,14 @@ if (!function_exists("e")) {
 
     <?php if (count($products) === 0): ?>
 
-        <div class="card">
+        <div class="card empty-state">
+
+            <div class="empty-icon">🧀</div>
+
+            <h2>Belum ada produk</h2>
 
             <p>
-                Belum ada produk yang tersedia.
+                Belum ada produk yang tersedia saat ini.
             </p>
 
         </div>
@@ -341,9 +341,15 @@ if (!function_exists("e")) {
 
     <div class="container">
 
-        <strong>CHEESE FRUIT.</strong>
+        <div>
 
-        <p>Sweet moments, cheesy bites.</p>
+            <strong>CHEESE FRUIT.</strong>
+
+            <p>Sweet moments, cheesy bites.</p>
+
+        </div>
+
+        <p>Camilan manis &amp; gurih, dibuat dengan sepenuh hati.</p>
 
     </div>
 

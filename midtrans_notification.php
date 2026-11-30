@@ -237,7 +237,7 @@ try {
     if ($paymentSuccess) {
 
         // Pesanan dibatalkan tidak boleh
-        // otomatis berubah menjadi diproses
+        // otomatis berubah menjadi diterima
         if ($order["status"] === "dibatalkan") {
             throw new RuntimeException(
                 "Pesanan sudah dibatalkan."
@@ -294,8 +294,8 @@ try {
             ]);
         }
 
-        // 11. Ubah status pesanan menjadi diproses
-        // Jangan mengubah pesanan yang sudah selesai
+        // 11. Ubah status menjadi pesanan diterima
+        // Tahap berikutnya dilanjutkan dari panel admin
         if (in_array(
             $order["status"],
             [
@@ -307,7 +307,7 @@ try {
 
             $stmt = $pdo->prepare(
                 "UPDATE orders
-                 SET status = 'diproses'
+                 SET status = 'diterima'
                  WHERE id = ?"
             );
 

@@ -17,11 +17,11 @@ if ($currentAdminPage === "update_order_status.php") {
 ?>
 <aside class="admin-sidebar">
     <a href="<?= htmlspecialchars(baseUrl('admin/index.php'), ENT_QUOTES, 'UTF-8') ?>" class="admin-brand">
-        <span class="admin-brand-icon">CS</span>
-        <span>JS.Official</span>
+        <span class="admin-brand-icon">CF</span>
+        <span>CHEESE FRUIT.</span>
     </a>
 
-    <p class="admin-menu-label">MAIN MENU</p>
+    <p class="admin-menu-label">MENU UTAMA</p>
 
     <nav class="admin-menu" aria-label="Menu admin">
         <?php foreach ($adminMenuItems as [$adminFile, $adminIcon, $adminLabel]): ?>

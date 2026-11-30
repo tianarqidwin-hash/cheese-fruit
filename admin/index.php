@@ -67,13 +67,12 @@ $stmt = $pdo->query(
 
 $recentOrders = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-$statusNames = [
-    "menunggu_pembayaran" => "Menunggu Pembayaran",
-    "menunggu_verifikasi" => "Menunggu Verifikasi",
-    "diproses" => "Diproses",
-    "selesai" => "Selesai",
-    "dibatalkan" => "Dibatalkan"
-];
+$statusNames = [];
+foreach (orderTrackingStages() as $statusKey => $statusStage) {
+    $statusNames[$statusKey] = $statusStage[0];
+}
+$statusNames["menunggu_verifikasi"] = "Menunggu Verifikasi";
+$statusNames["dibatalkan"] = "Dibatalkan";
 ?>
 
 <!DOCTYPE html>
@@ -115,7 +114,7 @@ $statusNames = [
 
                 <div>
                     <strong>Administrator</strong>
-                
+                    <small>Admin Panel</small>
                 </div>
             </div>
         </div>
@@ -205,7 +204,7 @@ $statusNames = [
                                 </td>
 
                                 <td>
-                                    <span class="admin-status">
+                                    <span class="admin-badge <?= e(orderStatusTone($order["status"])) ?>">
                                         <?= e(
                                             $statusNames[$order["status"]]
                                             ?? $order["status"]

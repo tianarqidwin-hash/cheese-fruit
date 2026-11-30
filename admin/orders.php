@@ -39,7 +39,14 @@ if (isset($_GET["id"])) {
                 o.*,
                 u.name AS customer_name,
                 u.email AS customer_email,
-                u.phone AS customer_phone
+                u.phone AS customer_phone,
+                (
+                    SELECT p.status
+                    FROM payments p
+                    WHERE p.order_id = o.id
+                    ORDER BY p.id DESC
+                    LIMIT 1
+                ) AS payment_status
              FROM orders o
              INNER JOIN users u ON o.user_id = u.id
              WHERE o.id = ?"
@@ -81,15 +88,7 @@ if (!function_exists("e")) {
 
 if (!function_exists("orderStatus")) {
     function orderStatus($status) {
-        $labels = [
-            "menunggu_pembayaran" => "Menunggu Pembayaran",
-            "menunggu_verifikasi" => "Menunggu Verifikasi",
-            "diproses" => "Diproses",
-            "selesai" => "Selesai",
-            "dibatalkan" => "Dibatalkan"
-        ];
-
-        return $labels[$status] ?? $status;
+        return orderStatusLabel($status);
     }
 }
 
@@ -105,7 +104,7 @@ if (!function_exists("orderStatus")) {
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Manajemen Pesanan - Cheese Suit</title>
+    <title>Manajemen Pesanan - Cheese Fruit</title>
 
     <link rel="stylesheet"
           href="../assets/css/style.css">
@@ -113,50 +112,58 @@ if (!function_exists("orderStatus")) {
     <link rel="stylesheet" href="../assets/css/admin-dashboard.css">
 </head>
 
-<body>
+<body class="admin-body">
 
 <div class="admin-shell">
     <?php require __DIR__ . "/../includes/admin_sidebar.php"; ?>
 
     <div class="admin-main">
 
+<main class="admin-page">
 
-<main class="container">
-
-    <?php if (isset($_GET["updated"])): ?>
-
-        <div class="alert success">
-            Status pesanan berhasil diubah menjadi Selesai.
-        </div>
-
-    <?php endif; ?>
-
-    <div class="page-heading">
+    <div class="admin-topbar">
 
         <div>
-
-            <span class="eyebrow">ADMIN PANEL</span>
-
+            <span class="admin-eyebrow">ADMIN PANEL</span>
             <h1>Manajemen Pesanan</h1>
+            <p>Pantau dan kelola seluruh pesanan pelanggan.</p>
+        </div>
 
+        <div class="admin-profile">
+            <span class="admin-avatar">A</span>
+
+            <div>
+                <strong>Administrator</strong>
+                <small>Admin Panel</small>
+            </div>
         </div>
 
     </div>
 
+    <?php if (isset($_GET["updated"])): ?>
 
-    <section class="card">
+        <div class="alert success">
+            Status pesanan berhasil diperbarui.
+        </div>
+
+    <?php endif; ?>
+
+
+    <section class="admin-panel">
 
         <h2>Daftar Pesanan</h2>
 
         <?php if (empty($orders)): ?>
 
-            <p>Belum ada pesanan yang masuk.</p>
+            <p class="admin-empty">
+                Belum ada pesanan yang masuk.
+            </p>
 
         <?php else: ?>
 
-            <div class="table-responsive">
+            <div class="admin-table-wrap">
 
-                <table>
+                <table class="admin-table">
 
                     <thead>
 
@@ -205,7 +212,7 @@ if (!function_exists("orderStatus")) {
 
                             <td>
 
-                                <span class="status">
+                                <span class="admin-badge <?= e(orderStatusTone($order["status"])) ?>">
 
                                     <?= e(
                                         orderStatus($order["status"])
@@ -217,8 +224,7 @@ if (!function_exists("orderStatus")) {
 
                             <td>
                                 <a href="orders.php?id=<?= (int) $order["id"] ?>#detail-pesanan"
-                                   class="btn btn-outline"
-                                   style="white-space: nowrap;">
+                                   class="admin-btn small secondary">
                                     Lihat Detail
                                 </a>
                             </td>
@@ -240,9 +246,9 @@ if (!function_exists("orderStatus")) {
 
     <?php if ($selectedOrder): ?>
 
-        <section class="card order-detail" id="detail-pesanan">
+        <section class="admin-panel order-detail" id="detail-pesanan">
 
-            <span class="eyebrow">ORDER DETAILS</span>
+            <span class="admin-eyebrow">ORDER DETAILS</span>
 
             <h2>
                 <?= e($selectedOrder["order_code"]) ?>
@@ -291,13 +297,19 @@ if (!function_exists("orderStatus")) {
 
                 <p>
                     <strong>Status:</strong>
-                    <?= e(
-                        orderStatus($selectedOrder["status"])
-                    ) ?>
+                    <span class="admin-badge <?= e(orderStatusTone($selectedOrder["status"])) ?>">
+                        <?= e(
+                            orderStatus($selectedOrder["status"])
+                        ) ?>
+                    </span>
                 </p>
 
             </div>
 
+            <?php
+            $trackingStatus = $selectedOrder["status"];
+            require __DIR__ . "/../includes/order_tracking.php";
+            ?>
 
             <h3>Produk yang Dipesan</h3>
 
@@ -361,45 +373,74 @@ if (!function_exists("orderStatus")) {
             </div>
 
 
-            <?php if ($selectedOrder["status"] === "diproses"): ?>
+            <?php
+            $nextStatuses = orderNextStatuses($selectedOrder["status"]);
+            $paymentAccepted = $selectedOrder["payment_status"] === "diterima";
+
+            $statusHints = [
+                "diterima" => "Pastikan pembayaran pelanggan sudah dikonfirmasi.",
+                "diproses" => "Mulai siapkan produk setelah pesanan diterima.",
+                "diantar" => "Pastikan pesanan telah diserahkan kepada kurir atau pelanggan.",
+                "selesai" => "Pastikan pelanggan telah menerima pesanan."
+            ];
+            ?>
+
+            <?php if ($nextStatuses && $paymentAccepted): ?>
 
                 <div class="order-completion">
 
-                    <h3>Konfirmasi Penyelesaian</h3>
+                    <h3>Perbarui Status Pesanan</h3>
 
                     <p>
-                        Pastikan produk sudah selesai disiapkan
-                        dan diterima atau diserahkan kepada
-                        pelanggan sebelum menandai selesai.
+                        <?= e(
+                            $statusHints[$nextStatuses[0]] ??
+                            "Lanjutkan tahap pesanan berikutnya."
+                        ) ?>
                     </p>
 
-                    <form method="POST"
-                          action="update_order_status.php">
+                    <div class="admin-btn-group">
 
-                        <input type="hidden"
-                               name="csrf_token"
-                               value="<?= e(csrfToken()) ?>">
+                        <?php foreach ($nextStatuses as $nextStatus): ?>
 
-                        <input type="hidden"
-                               name="order_id"
-                               value="<?= (int) $selectedOrder["id"] ?>">
+                            <form method="POST"
+                                  action="update_order_status.php">
 
-                        <input type="hidden"
-                               name="status"
-                               value="selesai">
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="<?= e(csrfToken()) ?>">
 
-                        <button type="submit"
-                                class="btn"
-                                onclick="return confirm(
-                                    'Yakin pesanan ini sudah selesai?'
-                                )">
+                                <input type="hidden"
+                                       name="order_id"
+                                       value="<?= (int) $selectedOrder["id"] ?>">
 
-                            ✓ Tandai Pesanan Selesai
+                                <input type="hidden"
+                                       name="status"
+                                       value="<?= e($nextStatus) ?>">
 
-                        </button>
+                                <button type="submit"
+                                        class="admin-btn <?= $nextStatus === $nextStatuses[0] ? 'primary' : 'secondary' ?>"
+                                        onclick="return confirm(
+                                            'Yakin ingin mengubah status menjadi <?= e(orderStatusLabel($nextStatus)) ?>?'
+                                        )">
 
-                    </form>
+                                    <?= e(orderStatusActionLabel($nextStatus)) ?>
 
+                                </button>
+
+                            </form>
+
+                        <?php endforeach; ?>
+
+                    </div>
+
+                </div>
+
+
+            <?php elseif ($nextStatuses && !$paymentAccepted): ?>
+
+                <div class="alert info">
+                    Status pesanan akan tersedia setelah
+                    pembayaran dikonfirmasi oleh sistem.
                 </div>
 
 
@@ -414,7 +455,7 @@ if (!function_exists("orderStatus")) {
 
                 <div class="alert">
 
-                    Pesanan belum dapat diselesaikan.
+                    Status pesanan tidak dapat dilanjutkan.
                     Pastikan pembayaran telah diverifikasi
                     terlebih dahulu.
 

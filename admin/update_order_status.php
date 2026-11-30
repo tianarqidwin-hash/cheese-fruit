@@ -3,29 +3,32 @@
 require_once __DIR__ . "/../includes/functions.php";
 requireAdmin();
 
-// Hanya menerima permintaan POST
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: orders.php");
     exit;
 }
 
-// Validasi CSRF
 verifyCsrf();
 
-// Validasi ID pesanan
 $orderId = filter_input(
     INPUT_POST,
     "order_id",
     FILTER_VALIDATE_INT
 );
 
-$newStatus = $_POST["status"] ?? "";
+$newStatus = (string) ($_POST["status"] ?? "");
+$knownStatuses = [
+    "diterima",
+    "diproses",
+    "diantar",
+    "selesai"
+];
 
 if (
     $orderId === false ||
     $orderId === null ||
     $orderId < 1 ||
-    $newStatus !== "selesai"
+    !in_array($newStatus, $knownStatuses, true)
 ) {
     http_response_code(400);
     exit("Permintaan tidak valid.");
@@ -35,7 +38,6 @@ try {
 
     $pdo->beginTransaction();
 
-    // Kunci pesanan selama proses pembaruan
     $stmt = $pdo->prepare(
         "SELECT id, status
          FROM orders
@@ -53,15 +55,15 @@ try {
         );
     }
 
-    // Hanya pesanan diproses yang boleh diselesaikan
-    if ($order["status"] !== "diproses") {
+    $currentStatus = (string) $order["status"];
+    $allowedStatuses = orderNextStatuses($currentStatus);
+
+    if (!in_array($newStatus, $allowedStatuses, true)) {
         throw new DomainException(
-            "Hanya pesanan yang sedang diproses " .
-            "yang bisa ditandai selesai."
+            "Transisi status pesanan tidak diizinkan."
         );
     }
 
-    // Pastikan pembayaran sudah diterima
     $stmt = $pdo->prepare(
         "SELECT COUNT(*)
          FROM payments
@@ -77,15 +79,18 @@ try {
         );
     }
 
-    // Perbarui status pesanan
     $stmt = $pdo->prepare(
         "UPDATE orders
-         SET status = 'selesai'
+         SET status = ?
          WHERE id = ?
-           AND status = 'diproses'"
+           AND status = ?"
     );
 
-    $stmt->execute([$orderId]);
+    $stmt->execute([
+        $newStatus,
+        $orderId,
+        $currentStatus
+    ]);
 
     if ($stmt->rowCount() !== 1) {
         throw new DomainException(
@@ -93,7 +98,6 @@ try {
         );
     }
 
-    // Simpan perubahan
     $pdo->commit();
 
     header(
@@ -105,12 +109,10 @@ try {
 
 } catch (Throwable $e) {
 
-    // Batalkan transaksi jika terjadi kegagalan
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
 
-    // Catat kesalahan untuk pemeriksaan Railway
     error_log(
         "Update order status error: " .
         $e->getMessage()
@@ -118,7 +120,6 @@ try {
 
     http_response_code(400);
 
-    // Tampilkan pesan yang aman
     $message = $e instanceof DomainException
         ? $e->getMessage()
         : "Terjadi kesalahan saat memperbarui status pesanan.";

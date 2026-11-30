@@ -89,3 +89,91 @@ function rupiah($amount) {
         "."
     );
 }
+
+function orderTrackingStages() {
+    return [
+        "menunggu_pembayaran" => [
+            "Menunggu Pembayaran",
+            "Pesanan dibuat dan menunggu pembayaran."
+        ],
+        "diterima" => [
+            "Pesanan Diterima",
+            "Pembayaran dikonfirmasi. Pesanan masuk antrean."
+        ],
+        "diproses" => [
+            "Diproses",
+            "Pesanan sedang disiapkan oleh penjual."
+        ],
+        "diantar" => [
+            "Diantar",
+            "Pesanan sedang dalam perjalanan ke pelanggan."
+        ],
+        "selesai" => [
+            "Selesai",
+            "Pesanan telah diterima pelanggan."
+        ]
+    ];
+}
+
+function orderStatusLabel($status) {
+    $labels = [];
+
+    foreach (orderTrackingStages() as $key => $stage) {
+        $labels[$key] = $stage[0];
+    }
+
+    $labels += [
+        "menunggu_verifikasi" => "Menunggu Verifikasi",
+        "dibatalkan" => "Dibatalkan"
+    ];
+
+    $status = (string) $status;
+
+    return $labels[$status]
+        ?? ucwords(str_replace("_", " ", $status));
+}
+
+function orderStatusTone($status) {
+    return match ($status) {
+        "selesai", "diterima" => "success",
+        "diproses", "diantar" => "info",
+        "dibatalkan", "ditolak", "gagal", "deny", "cancel", "expire" => "danger",
+        "menunggu_verifikasi" => "pending",
+        default => ""
+    };
+}
+
+function orderStageIndex($status) {
+    if ($status === "menunggu_verifikasi") {
+        return 0;
+    }
+
+    $stages = array_keys(orderTrackingStages());
+    $index = array_search((string) $status, $stages, true);
+
+    return $index === false ? -1 : $index;
+}
+
+function orderNextStatuses($status) {
+    $transitions = [
+        "menunggu_pembayaran" => [],
+        "menunggu_verifikasi" => ["diterima"],
+        "diterima" => ["diproses"],
+        "diproses" => ["diantar", "selesai"],
+        "diantar" => ["selesai"],
+        "selesai" => [],
+        "dibatalkan" => []
+    ];
+
+    return $transitions[$status] ?? [];
+}
+
+function orderStatusActionLabel($status) {
+    return match ($status) {
+        "diterima" => "Terima Pesanan",
+        "diproses" => "Mulai Proses",
+        "diantar" => "Tandai Diantar",
+        "selesai" => "Tandai Selesai",
+        default => orderStatusLabel($status)
+    };
+}

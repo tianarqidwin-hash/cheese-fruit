@@ -179,7 +179,7 @@ if (!function_exists("e")) {
     <meta name="viewport"
           content="width=device-width, initial-scale=1">
 
-    <title>Pembayaran - Cheese Suit</title>
+    <title>Pembayaran - Cheese Fruit</title>
 
     <link rel="stylesheet"
           href="../assets/css/style.css">
@@ -211,15 +211,23 @@ if (!function_exists("e")) {
 
     <div class="card checkout-card">
 
-        <h2>
-            <?= e($order["order_code"]) ?>
-        </h2>
+        <div class="payment-summary">
 
-        <p>Total Pembayaran</p>
+            <div>
 
-        <h2>
-            <?= rupiah($order["total"]) ?>
-        </h2>
+                <h2>
+                    <?= e($order["order_code"]) ?>
+                </h2>
+
+                <p>Total Pembayaran</p>
+
+            </div>
+
+            <div class="payment-amount">
+                <?= rupiah($order["total"]) ?>
+            </div>
+
+        </div>
 
 
         <?php if ($error): ?>
@@ -236,17 +244,17 @@ if (!function_exists("e")) {
             && $snapToken
         ): ?>
 
-            <div class="alert">
+            <div class="alert info">
                 Pilih Metode Pembayaran Anda.
             </div>
 
-            <button id="pay-button" class="btn">
+            <button id="pay-button" class="btn btn-block">
                 Bayar Sekarang
             </button>
 
         <?php else: ?>
 
-            <div class="alert">
+            <div class="alert info">
 
                 Status pesanan:
                 <?= e($order["status"]) ?>
@@ -256,13 +264,9 @@ if (!function_exists("e")) {
         <?php endif; ?>
 
 
-        <p style="margin-top:20px">
-
-            <a href="<?= e($ordersUrl) ?>">
-                ← Kembali ke Pesanan Saya
-            </a>
-
-        </p>
+        <a href="<?= e($ordersUrl) ?>" class="back-link">
+            ← Kembali ke Pesanan Saya
+        </a>
 
     </div>
 
